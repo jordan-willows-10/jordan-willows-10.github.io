@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Barrio Jordan Willows 10 · Consejo de Barrio · Plan Misional 2027">
+<title>Consejo de Barrio · Plan Misional 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<style>
+/* Distribución limpia al estilo de la página de la Iglesia (blanco, texto gris oscuro, enlaces azules, titulares con serifa),
+   con acentos de Navidad: noche azul con estrella en la portada, verde pino, rojo acebo y dorado, usados con medida. */
+:root {
+  --bg: #ffffff; --soft: #f5f5f3; --fg: #212225; --muted: #61646b; --line: #e3e3df;
+  --blue: #0b6a96; --blue-soft: #e7f1f6;
+  --pine: #1d5b45; --pine-soft: #e6f0eb; --holly: #a82a33; --holly-soft: #f8e9ea; --gold: #b8892b; --gold-soft: #f7f0de;
+  --night: #0f2238; --night-2: #1c3a55; --night-fg: #f5f1e6;
+  --ok: #1d6b47; --warn: #9a6300; --idle: #7b7f87;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --soft: #1a1d21; --fg: #eceae5; --muted: #a2a6ad; --line: #2c3036;
+    --blue: #7cc0e2; --blue-soft: #16303d; --pine: #7cc7a4; --pine-soft: #163126; --holly: #ef8c93; --holly-soft: #3a1c1f; --gold: #e2bb62; --gold-soft: #332a14;
+    --night: #0b1828; --night-2: #16304a; --night-fg: #f5f1e6; --ok: #74cfa0; --warn: #e7b65c; --idle: #9aa0a8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --soft: #1a1d21; --fg: #eceae5; --muted: #a2a6ad; --line: #2c3036;
+  --blue: #7cc0e2; --blue-soft: #16303d; --pine: #7cc7a4; --pine-soft: #163126; --holly: #ef8c93; --holly-soft: #3a1c1f; --gold: #e2bb62; --gold-soft: #332a14;
+  --night: #0b1828; --night-2: #16304a; --night-fg: #f5f1e6; --ok: #74cfa0; --warn: #e7b65c; --idle: #9aa0a8; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 17px; line-height: 1.55; -webkit-tap-highlight-color: transparent; }
+.in { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.6rem; } h3 { font-size: 1.15rem; }
+p { margin: 0; }
+a { color: var(--blue); }
+.eyebrow { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.muted { color: var(--muted); } .small { font-size: .9rem; }
+[hidden] { display: none !important; }
+
+/* Barra superior al estilo del sitio de la Iglesia */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav .in { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+.marca { font-family: var(--serif); font-weight: 600; font-size: 1rem; color: var(--fg); text-decoration: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.marca svg { flex: none; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; text-decoration: none; color: var(--fg); font-size: .92rem; font-weight: 500; padding: 16px 10px 14px; border-bottom: 3px solid transparent; }
+.tabs a[aria-current="page"] { border-bottom-color: var(--holly); color: var(--fg); font-weight: 600; }
+@media (max-width: 720px) { .nav .in { flex-wrap: wrap; gap: 0; padding-top: 8px; } .tabs { margin-left: 0; width: 100%; } .tabs a { padding: 10px 10px 10px; } }
+
+/* Portada de Navidad */
+.hero { position: relative; overflow: hidden; color: var(--night-fg); background: radial-gradient(120% 90% at 70% 0%, var(--night-2) 0%, var(--night) 60%); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero .in { position: relative; display: grid; gap: 14px; padding-block: 56px 64px; }
+.hero .estrella { width: 54px; height: 54px; }
+.hero .eyebrow { color: color-mix(in srgb, var(--night-fg) 72%, transparent); }
+.hero h1 { font-size: clamp(2.3rem, 9vw, 4rem); letter-spacing: -.01em; }
+.hero .lema { font-family: var(--serif); font-style: italic; font-size: 1.15rem; max-width: 34ch; color: color-mix(in srgb, var(--night-fg) 88%, transparent); }
+.hero .lema span { display: block; font-style: normal; font-family: var(--sans); font-size: .82rem; margin-top: 6px; color: color-mix(in srgb, var(--night-fg) 65%, transparent); }
+.hero .sub { font-size: 1.05rem; font-weight: 600; color: var(--gold); }
+.hero .acciones-hero { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.guirnalda { display: block; width: 100%; height: 26px; }
+
+main .in { display: grid; gap: 44px; padding-block: 36px 120px; }
+section { display: grid; gap: 18px; scroll-margin-top: 80px; }
+.cab { display: grid; gap: 6px; }
+.cab .regla { width: 56px; height: 3px; background: var(--holly); border-radius: 2px; margin-top: 4px; }
+
+/* Botones */
+.btn { appearance: none; font: inherit; font-size: .95rem; font-weight: 600; border-radius: 999px; padding: 10px 18px; border: 1.5px solid var(--blue); background: var(--bg); color: var(--blue); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; touch-action: manipulation; }
+.btn.lleno { background: var(--blue); color: #fff; }
+.btn.claro { border-color: color-mix(in srgb, var(--night-fg) 70%, transparent); color: var(--night-fg); background: transparent; }
+.btn.claro.lleno { background: var(--night-fg); color: var(--night); border-color: var(--night-fg); }
+.btn.quitar { border-color: transparent; color: var(--holly); padding-inline: 4px; min-height: 36px; font-weight: 500; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, .org-card:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.entre { justify-content: space-between; }
+
+/* Estado */
+.estado { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 600; white-space: nowrap; }
+.estado::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.e-pendiente { color: var(--idle); } .e-borrador { color: var(--warn); } .e-ingresado { color: var(--ok); } .e-revisado { color: var(--blue); }
+
+/* Panel global */
+.resumen { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.resumen .num { font-family: var(--serif); font-size: 2.2rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.luces { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.luces i { height: 10px; border-radius: 5px; background: var(--line); }
+.luces i.borrador { background: var(--warn); } .luces i.ingresado { background: var(--ok); } .luces i.revisado { background: var(--blue); }
+.panel { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.panel details { border-top: 1px solid var(--line); }
+.panel details:first-child { border-top: 0; }
+.panel summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 18px; }
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary b { font-weight: 600; }
+.panel summary .sub { grid-column: 1 / -1; font-size: .86rem; color: var(--muted); }
+.panel .cont { padding: 0 18px 18px; display: grid; gap: 12px; }
+
+/* Plan del Área */
+.area-top { display: grid; gap: 10px; padding: 26px 22px; border-radius: 14px; background: var(--pine-soft); }
+.area-top .vision { font-family: var(--serif); font-size: 1.35rem; line-height: 1.35; }
+.enfoques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.enfoque { display: grid; gap: 6px; align-content: start; padding: 18px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.enfoque .n { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; color: var(--pine); line-height: 1; }
+.indicadores { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.indicador { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.indicador .n { width: 30px; height: 30px; border-radius: 50%; background: var(--holly); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.indicador b { display: block; font-weight: 600; }
+@media (max-width: 720px) { .enfoques { grid-template-columns: 1fr; } }
+
+/* Consejo de Barrio */
+.orgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.org-card { display: grid; gap: 8px; align-content: start; padding: 18px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--fg); background: var(--bg); min-width: 0; position: relative; }
+.org-card h3 { color: var(--fg); }
+.org-card .lid { font-size: .9rem; color: var(--muted); }
+.org-card .ir { color: var(--blue); font-weight: 600; font-size: .92rem; }
+@media (hover: hover) { .org-card:hover { border-color: var(--blue); } }
+@media (max-width: 560px) { .orgs { grid-template-columns: 1fr; } }
+
+/* Formulario de la organización */
+.tarjeta { border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; background: var(--bg); }
+.lideres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.lideres div { min-width: 0; font-size: .95rem; }
+.lideres span { display: block; font-size: .78rem; color: var(--muted); }
+.equipo { font-size: .9rem; color: var(--muted); }
+.guia { background: var(--gold-soft); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; }
+.guia ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.guia .metas-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .85rem; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; }
+label.f { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.f-t { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: var(--fg); }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid #b9bbbf; border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0; }
+textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+textarea.grande { min-height: 300px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.item-edit { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+.item-edit:first-of-type { border-top: 0; padding-top: 0; }
+.aviso { border-left: 4px solid var(--gold); background: var(--gold-soft); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: .95rem; display: grid; gap: 8px; }
+.aviso.rojo { border-left-color: var(--holly); background: var(--holly-soft); }
+.barra-guardar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.07); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.barra-guardar .in { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-block: 10px; flex-wrap: wrap; }
+.barra-guardar p { font-size: .92rem; color: var(--muted); flex: 1 1 160px; }
+
+/* Contenido de una organización (panel y plan completo) */
+.bloque { display: grid; gap: 4px; }
+.bloque .t { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.texto-plan { white-space: pre-wrap; }
+.lema-org { font-family: var(--serif); font-style: italic; }
+.personas { display: flex; flex-wrap: wrap; gap: 6px; }
+.persona { font-size: .9rem; background: var(--pine-soft); color: var(--fg); border-radius: 6px; padding: 3px 10px; }
+.persona i { font-style: normal; color: var(--muted); }
+.acciones { margin: 0; padding: 0; list-style: none; display: grid; counter-reset: a; }
+.accion { display: grid; grid-template-columns: 24px 1fr; gap: 2px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.accion:first-child { border-top: 0; padding-top: 2px; }
+.accion::before { counter-increment: a; content: counter(a); font-family: var(--serif); font-weight: 600; color: var(--holly); grid-row: span 2; }
+.accion .det { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .85rem; color: var(--muted); }
+.vacio { color: var(--muted); font-size: .95rem; }
+
+/* Plan completo */
+.doc { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.doc-cab { position: relative; padding: 34px 24px 26px; background: var(--night); color: var(--night-fg); display: grid; gap: 8px; text-align: center; justify-items: center; }
+.doc-cab h2 { font-size: clamp(1.6rem, 6vw, 2.3rem); }
+.doc-cab .eyebrow { color: color-mix(in srgb, var(--night-fg) 70%, transparent); }
+.doc-cuerpo { padding: 26px 24px; display: grid; gap: 30px; }
+.metas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.meta { border-top: 3px solid var(--pine); padding-top: 10px; display: grid; gap: 2px; min-width: 0; }
+.meta .n { font-family: var(--serif); font-size: 2rem; font-weight: 600; line-height: 1; color: var(--pine); }
+.meta .t { font-size: .9rem; }
+@media (max-width: 640px) { .metas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.doc-org { display: grid; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+.doc-org .lideres-linea { font-size: .9rem; color: var(--muted); }
+.adorno { display: flex; justify-content: center; }
+footer { font-size: .88rem; color: var(--muted); }
+footer .in { padding-block: 0 40px; display: grid; gap: 6px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 9; background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: .92rem; max-width: calc(100% - 32px); }
+@media (max-width: 420px) { .g2, .lideres { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Selector de idioma */
+.idioma { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; flex: none; }
+.idioma button { appearance: none; font: inherit; font-size: .82rem; font-weight: 600; border: 0; border-radius: 999px; padding: 6px 11px; min-height: 32px; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+.idioma button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.idioma button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.idioma.en-nav { order: 3; margin-left: 10px; }
+.idioma.en-hero { justify-self: start; border-color: color-mix(in srgb, var(--night-fg) 40%, transparent); }
+.idioma.en-hero button { color: color-mix(in srgb, var(--night-fg) 80%, transparent); font-size: .9rem; padding: 7px 14px; min-height: 36px; }
+.idioma.en-hero button[aria-pressed="true"] { background: var(--night-fg); color: var(--night); }
+@media (max-width: 720px) { .idioma.en-nav { order: 1; margin-left: auto; } .nav .tabs { order: 2; } .idioma.en-nav button { padding: 5px 9px; } }
+</style>
+</head>
+<body>
+
+
+<div id="app"></div>
+<div class="barra-guardar" id="barra" hidden></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======== Idioma (español por defecto) ======== */
+  var LANG = 'es';
+  try { if (localStorage.getItem('jw27-idioma') === 'en') LANG = 'en'; } catch (e) {}
+  function L(es, en) { return LANG === 'en' ? en : es; }
+  function cambiarIdioma(l) {
+    LANG = l === 'en' ? 'en' : 'es';
+    try { localStorage.setItem('jw27-idioma', LANG); } catch (e) {}
+    document.documentElement.lang = LANG;
+    document.title = L('Consejo de Barrio · Plan Misional 2027', 'Ward Council · Missionary Plan 2027');
+    var b = $('barra'); if (b) b.innerHTML = '';
+    render(true);
+  }
+  // Textos que la página precargó (Sociedad de Socorro y metas del barrio). Solo se traducen si siguen exactamente iguales;
+  // lo que escribe una presidencia se muestra tal cual. Los datos guardados no cambian.
+  var PRE = {
+    'Ayudar a dos hermanas a prepararse para el bautismo durante 2027, respetando sus decisiones y su progreso personal.': 'Help two sisters prepare for baptism during 2027, respecting their choices and their personal progress.',
+    'Que sientan el amor del Padre Celestial por medio de nosotras.': 'That they may feel Heavenly Father’s love through us.',
+    'Coordinación con las misioneras: recibir, con autorización de las hermanas amigas, su nombre, apellido y teléfono cuando inicien o estén recibiendo las lecciones.': 'Coordination with the missionaries: with our sister friends’ permission, receive their first name, last name and phone number when they begin or are receiving the lessons.',
+    'Acompañamiento en las visitas: pasar una lista para que las hermanas se anoten para acompañar a las misioneras. Registro: máximo una vez al mes por hermana.': 'Joining the visits: pass around a sign-up list for sisters to accompany the missionaries. Limit: at most once a month per sister.',
+    'Invitaciones personales: invitar especialmente a las hermanas amigas a las actividades y ayudarlas a sentirse incluidas y acompañadas.': 'Personal invitations: especially invite our sister friends to activities and help them feel included and supported.',
+    'Bienvenida en la Iglesia: una integrante de la presidencia las saluda al finalizar la reunión sacramental y las presenta a otras hermanas.': 'Welcome at church: a member of the presidency greets them after sacrament meeting and introduces them to other sisters.',
+    'Participación de las hermanas: dedicar una clase de la Sociedad de Socorro a explicar el plan e invitar a todas a participar en la obra misional.': 'Sisters’ participation: devote one Relief Society lesson to explaining the plan and inviting everyone to take part in missionary work.',
+    'Continuidad y templo: plan de apoyo después del bautismo; motivarlas a asistir al templo, participar en historia familiar y avanzar en la senda de los convenios.': 'Ongoing support and the temple: a support plan after baptism; encourage them to attend the temple, take part in family history and progress on the covenant path.',
+    'Presidencia de la Sociedad de Socorro': 'Relief Society presidency',
+    'Hermanas de la Sociedad de Socorro': 'Relief Society sisters',
+    'Una integrante de la presidencia': 'A member of the presidency',
+    'Plan 2027 elaborado por la Sociedad de Socorro y precargado. La presidencia lo revisa y lo entrega.': '2027 plan prepared by the Relief Society and preloaded. The presidency reviews it and submits it.',
+    'Invitar a «venir a Cristo» mediante esfuerzos sencillos del barrio.': 'Invite others to “come unto Christ” through simple ward efforts.',
+    'bautismos en el año': 'baptisms in the year',
+    'invitados en la reunión sacramental por mes': 'guests at sacrament meeting each month',
+    'amigo para enseñar por organización': 'friend to teach per organization',
+    'familias rescatadas por ministración': 'families rescued through ministering',
+    'Precargadas con las metas de 2026. El consejo de barrio las ajusta para 2027.': 'Preloaded with the 2026 goals. The ward council adjusts them for 2027.'
+  };
+  function tx(s) { if (LANG !== 'en' || s == null) return s; var k = String(s).trim(); return Object.prototype.hasOwnProperty.call(PRE, k) ? PRE[k] : s; }
+
+  /* ======== Datos fijos (verificados en LCR el 28 nov 2026 y en el sistema del barrio) ======== */
+  var ORGS = [
+    { id: 'obispado', nombre: 'Obispado', en: 'Bishopric', lideres: [['Obispo', 'Edgar Kevin Chacon Da Silva'], ['Primer consejero', 'José Alejandro Rodríguez Melo'], ['Segundo consejero', 'Gavin Daniel Litster']],
+      equipo: 'Secretarios: Diego Fernando Alfonso Moreno (ejecutivo), Craig Sumner (ejecutivo auxiliar), Carlos Hernandez (barrio), Cesar Antonio Castro Gaona (membresía), David John Davis (finanzas), Yeison Elías Genes Vitola (auxiliar).',
+      equipoEn: 'Clerks and secretaries: Diego Fernando Alfonso Moreno (executive secretary), Craig Sumner (assistant executive secretary), Carlos Hernandez (ward clerk), Cesar Antonio Castro Gaona (membership clerk), David John Davis (finance clerk), Yeison Elías Genes Vitola (assistant clerk).' },
+    { id: 'elderes', nombre: 'Cuórum de Élderes', en: 'Elders Quorum', lideres: [['Presidente', 'Jason Aguirre'], ['Primer consejero', 'Jesús Díaz'], ['Segundo consejero', 'Shameck Arroyo'], ['Secretario', 'Jose Chévez']] },
+    { id: 'socorro', nombre: 'Sociedad de Socorro', en: 'Relief Society', lideres: [['Presidenta', 'Gadi Soriano'], ['Primera consejera', 'Esther Patricia Rodriguez Chona'], ['Segunda consejera', 'Patricia Pinera Gomez'], ['Secretaria', 'Yazira Ibarra']] },
+    { id: 'mujeres', nombre: 'Mujeres Jóvenes', en: 'Young Women', lideres: [['Presidenta', 'Silvia Yolanda Gomez de Chichia'], ['Primera consejera', 'Ingrid Taylor'], ['Segunda consejera', 'Megan Elizabeth Tejada'], ['Secretaria', 'Rebeca Aguirre']] },
+    { id: 'primaria', nombre: 'Primaria', en: 'Primary', lideres: [['Presidenta', 'Natalia Beatriz Thornton'], ['Primera consejera', 'Kristina Lorraine Chacon Da Silva'], ['Segunda consejera', 'Gabriela Amanda Bastidas'], ['Secretaria', 'Erika Castañeda']] },
+    { id: 'dominical', nombre: 'Escuela Dominical', en: 'Sunday School', lideres: [['Presidenta', 'Angélica Díaz'], ['Primera consejera', 'Hipatia Monserrat Mayorga Paredes']] },
+    { id: 'misional', nombre: 'Obra misional', en: 'Missionary work', lideres: [['Líder misional de barrio', 'Adalberto Damian Lopez Molina']],
+      equipo: 'Misioneros de barrio: Julio Cesar Agundez Villanueva, Sofia Bastidas, Guillermo Dario Herrera Luzuriaga, José Ramon Jimenez Peña, Diana Morato, Alberto Alejandro Perez Serrano, Cinthia Anet Tersi Rejas.',
+      equipoEn: 'Ward missionaries: Julio Cesar Agundez Villanueva, Sofia Bastidas, Guillermo Dario Herrera Luzuriaga, José Ramon Jimenez Peña, Diana Morato, Alberto Alejandro Perez Serrano, Cinthia Anet Tersi Rejas.' },
+    { id: 'aaronico', nombre: 'Sacerdocio Aarónico', en: 'Aaronic Priesthood', lideres: [],
+      equipo: 'Asesores. Presbíteros: Abraham Elias Blanquet Lopez, Dennison Farfan, Ryan Packer, Onil Esequiel Tejada Nuñez. Maestros: Matt Jensen, Gavin Daniel Litster, David Andres Matute Villalta. Diáconos: Oscar Ulises Bañuelos Cruz, Luis Javier Ibarra Murillo.',
+      equipoEn: 'Advisers. Priests: Abraham Elias Blanquet Lopez, Dennison Farfan, Ryan Packer, Onil Esequiel Tejada Nuñez. Teachers: Matt Jensen, Gavin Daniel Litster, David Andres Matute Villalta. Deacons: Oscar Ulises Bañuelos Cruz, Luis Javier Ibarra Murillo.' }
+  ];
+  var ORG = {}; ORGS.forEach(function (o) { ORG[o.id] = o; });
+  var CARGOS = { 'Obispo': 'Bishop', 'Primer consejero': 'First counselor', 'Segundo consejero': 'Second counselor', 'Presidente': 'President', 'Presidenta': 'President',
+    'Primera consejera': 'First counselor', 'Segunda consejera': 'Second counselor', 'Secretario': 'Secretary', 'Secretaria': 'Secretary', 'Líder misional de barrio': 'Ward mission leader' };
+  function nomOrg(o) { return L(o.nombre, o.en); }
+  function cargo(c) { return LANG === 'en' && CARGOS[c] ? CARGOS[c] : c; }
+  function equipoDe(o) { return LANG === 'en' && o.equipoEn ? o.equipoEn : o.equipo; }
+  var AREA = {
+    lema: ['Fortalecer la fe, los convenios y las familias', 'Strengthen faith, covenants and families'],
+    vision: ['Recoger a Israel con gozo, uno a uno, en Cristo.', 'Gather Israel with joy, one by one, in Christ.'],
+    enfoques: [
+      [['Buscar y rescatar al uno', 'Seek and rescue the one'], ['Buscar y rescatar al uno, mientras se ministra fielmente a los noventa y nueve.', 'Seek and rescue the one, while faithfully ministering to the ninety and nine.']],
+      [['Deleitarse en los profetas y las Escrituras', 'Feast on the prophets and the scriptures'], ['Deleitarse en las palabras de los profetas vivientes y en las Escrituras, en especial el Libro de Mormón, el instrumento del Señor para recoger a Israel.', 'Feast on the words of living prophets and on the scriptures, especially the Book of Mormon, the Lord’s instrument for gathering Israel.']],
+      [['Andar la senda de los convenios', 'Walk the covenant path'], ['Andar la senda de los convenios con la intención de recibir, y ayudar a otros a recibir, las bendiciones eternas y una mayor medida del poder de Dios en la Casa del Señor.', 'Walk the covenant path with the intent to receive, and help others receive, eternal blessings and a greater measure of God’s power in the House of the Lord.']]
+    ],
+    // El primer texto en español es también el valor que se guarda en cada acción (no cambia con el idioma).
+    indicadores: [
+      ['Conversos bautizados y confirmados', 'Personas que reciben las ordenanzas del bautismo y la confirmación.', 'Convert baptisms and confirmations', 'People who receive the ordinances of baptism and confirmation.'],
+      ['Miembros investidos con recomendación vigente para el templo', 'Miembros que ya recibieron la investidura y mantienen su recomendación al día.', 'Endowed members with a current temple recommend', 'Members who have received their endowment and keep their recommend current.'],
+      ['Ordenaciones al Sacerdocio de Melquisedec', 'Hermanos ordenados al oficio de élder.', 'Melchizedek Priesthood ordinations', 'Brethren ordained to the office of elder.'],
+      ['Nombres de familiares llevados al templo', 'Nombres de antepasados preparados para recibir sus ordenanzas en el templo.', 'Family names taken to the temple', 'Names of ancestors prepared to receive their ordinances in the temple.'],
+      ['Asistencia a la reunión sacramental', 'Personas que asisten a la reunión sacramental cada domingo.', 'Sacrament meeting attendance', 'People who attend sacrament meeting each Sunday.']
+    ]
+  };
+  function A(par) { return L(par[0], par[1]); }
+  function indNom(x) { return L(x[0], x[2]); }
+  function indDesc(x) { return L(x[1], x[3]); }
+  function indTxt(v) { if (LANG !== 'en') return v; for (var i = 0; i < AREA.indicadores.length; i++) if (AREA.indicadores[i][0] === v) return AREA.indicadores[i][2]; return v; }
+  function ESTADO_N(e) { return ({ pendiente: L('Pendiente', 'Pending'), borrador: L('En preparación', 'In progress'), ingresado: L('Entregado', 'Submitted'), revisado: L('Revisado por el obispado', 'Reviewed by the bishopric') })[e]; }
+  var EST_KEYS = ['porhacer', 'enmarcha', 'hecho'];
+  function EST_ACC(k) { return ({ porhacer: L('Por iniciar', 'Not started'), enmarcha: L('En marcha', 'Underway'), hecho: L('Hecho', 'Done') })[k]; }
+  function VISTAS() { return [['inicio', L('Inicio', 'Home')], ['area', L('Plan del Área', 'Area Plan')], ['consejo', L('Consejo de Barrio', 'Ward Council')], ['panel', L('Panel', 'Dashboard')], ['plan-completo', L('Plan completo', 'Full plan')]]; }
+  var VISTA_IDS = ['inicio', 'area', 'consejo', 'panel', 'plan-completo'];
+  var NOMBRE_BARRIO = function () { return L('Barrio Jordan Willows 10', 'Jordan Willows 10th Ward'); };
+  var ESTACA = function () { return L('Estaca Lehi Utah Jordan Willows', 'Lehi Utah Jordan Willows Stake'); };
+
+  /* ======== Estado ======== */
+  var S = { orgs: {}, barrio: null, cargado: false, sinConexion: false, puedeEscribir: null, esEditor: false };
+  var W = null;          // copia de trabajo de la organización abierta: { id, data, sucio }
+  var guardando = false;
+  var db = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  var MESES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+  function fmt(iso) {
+    if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); if (p.length !== 3) return iso;
+    var m = MESES[LANG][+p[1] - 1], d = parseInt(p[2], 10);
+    return LANG === 'en' ? m + ' ' + d + ', ' + p[0] : d + ' ' + m + ' ' + p[0];
+  }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3000); }
+
+  function vacia() { return { plan: '', meta: '', lema: '', personas: [], acciones: [], estado: 'pendiente', ingresoPor: '', actualizado: '' }; }
+  function orgData(id) { var d = S.orgs[id]; if (!d) return vacia(); var v = vacia(); Object.keys(d).forEach(function (k) { v[k] = d[k]; }); v = clone(v); if (!Array.isArray(v.personas)) v.personas = []; if (!Array.isArray(v.acciones)) v.acciones = []; return v; }
+  function tieneAlgo(o) { return !!(String(o.plan || '').trim() || String(o.meta || '').trim() || (o.acciones || []).length || (o.personas || []).length); }
+  function estadoDe(o) { if (o.estado === 'ingresado' || o.estado === 'revisado') return o.estado; return tieneAlgo(o) ? 'borrador' : 'pendiente'; }
+  function cuenta() { var e = ORGS.map(function (o) { return estadoDe(orgData(o.id)); }); return { e: e, listos: e.filter(function (x) { return x === 'ingresado' || x === 'revisado'; }).length }; }
+  function estadoHtml(e) { return '<span class="estado e-' + e + '">' + ESTADO_N(e) + '</span>'; }
+  function metas() { return (S.barrio && S.barrio.metas) || []; }
+  function deN(n) { return L(n + ' de ' + ORGS.length, n + ' of ' + ORGS.length); }
+
+  /* ======== Adornos ======== */
+  function estrella(tam, color) {
+    return '<svg class="estrella" width="' + tam + '" height="' + tam + '" viewBox="0 0 64 64" aria-hidden="true"><g fill="' + color + '"><path d="M32 2 L36 26 L62 32 L36 38 L32 62 L28 38 L2 32 L28 26 Z"/><path opacity=".55" d="M32 14 L34.5 29.5 L50 32 L34.5 34.5 L32 50 L29.5 34.5 L14 32 L29.5 29.5 Z" transform="rotate(45 32 32)"/></g></svg>';
+  }
+  function acebo(tam) {
+    return '<svg width="' + tam + '" height="' + Math.round(tam * .6) + '" viewBox="0 0 60 36" aria-hidden="true"><path fill="var(--pine)" d="M30 20 C22 6 10 4 2 8 C8 10 8 16 4 20 C10 18 14 22 14 28 C18 22 24 22 30 20 Z"/><path fill="var(--pine)" d="M30 20 C38 6 50 4 58 8 C52 10 52 16 56 20 C50 18 46 22 46 28 C42 22 36 22 30 20 Z"/><circle cx="26" cy="22" r="4.2" fill="var(--holly)"/><circle cx="34" cy="22" r="4.2" fill="var(--holly)"/><circle cx="30" cy="27" r="4.2" fill="var(--holly)"/></svg>';
+  }
+  function guirnalda() {
+    var colores = ['var(--holly)', 'var(--gold)', 'var(--pine)', 'var(--blue)'], s = '<svg class="guirnalda" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q100 22 200 4 T400 4 T600 4 T800 4" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+    for (var i = 0; i < 16; i++) { var x = 25 + i * 50, y = 4 + 16 * Math.pow(Math.sin(Math.PI * ((x % 200) / 200)), 2) * .9; s += '<circle cx="' + x + '" cy="' + (y + 5).toFixed(1) + '" r="4.5" fill="' + colores[i % 4] + '"/>'; }
+    return s + '</svg>';
+  }
+  function nieve(canvas) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ctx = canvas.getContext('2d'); if (!ctx) return;
+    var copos = [], w = 0, h = 0;
+    function medir() { var r = canvas.getBoundingClientRect(); w = canvas.width = Math.max(1, r.width); h = canvas.height = Math.max(1, r.height); }
+    medir();
+    for (var i = 0; i < 70; i++) copos.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .15 + Math.random() * .35, d: Math.random() * 6 });
+    function pintar(t) {
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.75)';
+      copos.forEach(function (c) {
+        if (!reduce) { c.y += c.v / h * 2.2; if (c.y > 1.02) { c.y = -.02; c.x = Math.random(); } }
+        ctx.beginPath(); ctx.arc((c.x * w + Math.sin(t / 2200 + c.d) * 10), c.y * h, c.r, 0, Math.PI * 2); ctx.fill();
+      });
+      if (!reduce && document.body.contains(canvas)) requestAnimationFrame(pintar);
+    }
+    window.addEventListener('resize', medir);
+    requestAnimationFrame(pintar);
+  }
+
+  /* ======== Piezas ======== */
+  function selectorIdioma(clase) {
+    return '<div class="idioma ' + (clase || '') + '" role="group" aria-label="Idioma / Language">' +
+      '<button type="button" data-act="idioma" data-l="es" aria-pressed="' + (LANG === 'es') + '" lang="es" aria-label="Español">' + (clase === 'en-nav' ? 'ES' : 'Español') + '</button>' +
+      '<button type="button" data-act="idioma" data-l="en" aria-pressed="' + (LANG === 'en') + '" lang="en" aria-label="English">' + (clase === 'en-nav' ? 'EN' : 'English') + '</button></div>';
+  }
+  function lideresHtml(o) {
+    var h = o.lideres.length ? '<div class="lideres">' + o.lideres.map(function (l) { return '<div><span>' + esc(cargo(l[0])) + '</span>' + esc(l[1]) + '</div>'; }).join('') + '</div>' : '';
+    if (o.equipo) h += '<p class="equipo">' + esc(equipoDe(o)) + '</p>';
+    return h;
+  }
+  function contenidoOrg(d) {
+    var h = '';
+    if (d.meta) h += '<div class="bloque"><p class="t">' + L('Meta 2027', '2027 goal') + '</p><p>' + esc(tx(d.meta)) + '</p></div>';
+    if (d.lema) { var lm = String(d.lema).replace(/^«|»$/g, ''); h += '<p class="lema-org">' + L('«' + esc(lm) + '»', '“' + esc(tx(lm)) + '”') + '</p>'; }
+    if (d.plan) h += '<div class="bloque"><p class="t">' + L('Todo lo que vamos a hacer en 2027', 'Everything we will do in 2027') + '</p><p class="texto-plan">' + esc(d.plan) + '</p></div>';
+    if ((d.personas || []).length) h += '<div class="bloque"><p class="t">' + L('Personas con las que vamos a trabajar', 'People we will work with') + '</p><div class="personas">' + d.personas.map(function (p) { return '<span class="persona">' + esc(p.nombre) + (p.nota ? ' <i>· ' + esc(p.nota) + '</i>' : '') + '</span>'; }).join('') + '</div></div>';
+    if ((d.acciones || []).length) h += '<div class="bloque"><p class="t">' + L('Acciones', 'Actions') + '</p><ol class="acciones">' + d.acciones.map(function (a) {
+      var det = [];
+      if (a.indicador) det.push(L('Indicador: ', 'Indicator: ') + esc(indTxt(a.indicador)));
+      if (a.resp) det.push(esc(tx(a.resp)));
+      det.push(a.fecha ? esc(fmt(a.fecha)) : L('Fecha por definir', 'Date to be set'));
+      det.push(EST_ACC(a.est || 'porhacer'));
+      return '<li class="accion"><p>' + esc(tx(a.t)) + '</p><div class="det">' + det.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></li>';
+    }).join('') + '</ol></div>';
+    if (d.nota) h += '<p class="small muted">' + esc(tx(d.nota)) + '</p>';
+    if (!h) h = '<p class="vacio">' + L('Todavía no ha llenado su parte.', 'Has not filled in its part yet.') + '</p>';
+    return h;
+  }
+  function pie(d) { return d.actualizado ? L('Actualizado el ', 'Updated ') + fmt(d.actualizado) + (d.ingresoPor ? L(' por ', ' by ') + tx(d.ingresoPor) : '') : ''; }
+  function avisoConexion() {
+    if (!S.cargado && !S.sinConexion) return '<p class="aviso">' + L('Cargando lo que ha llenado el consejo…', 'Loading what the council has filled in…') + '</p>';
+    if (S.sinConexion) return '<p class="aviso rojo">' + L('No se pudo conectar con los datos compartidos del plan. Revisa tu conexión y vuelve a abrir el enlace.', 'Could not connect to the plan’s shared data. Check your connection and open the link again.') + '</p>';
+    return '';
+  }
+
+  /* ======== Vistas ======== */
+  function nav(v) {
+    return '<nav class="nav" aria-label="' + L('Secciones', 'Sections') + '"><div class="in"><a class="marca" href="#inicio">' + estrella(18, 'var(--gold)') + NOMBRE_BARRIO() + '</a>' +
+      selectorIdioma('en-nav') +
+      '<div class="tabs">' + VISTAS().map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === v ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div></div></nav>';
+  }
+  function cab(eyebrow, titulo, texto) { return '<div class="cab"><p class="eyebrow">' + eyebrow + '</p><h2>' + titulo + '</h2><span class="regla"></span>' + (texto ? '<p class="muted">' + texto + '</p>' : '') + '</div>'; }
+
+  function vInicio() {
+    var h = '<header class="hero"><canvas id="nieve" aria-hidden="true"></canvas><div class="in">' + selectorIdioma('en-hero') + estrella(54, 'var(--gold)') +
+      '<p class="eyebrow">' + NOMBRE_BARRIO() + ' · ' + ESTACA() + '</p><h1>Jordan Willows</h1>' +
+      '<p class="sub">' + L('Consejo de Barrio · Plan Misional 2027', 'Ward Council · Missionary Plan 2027') + '</p>' +
+      L('<p class="lema">«Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.»<span>Lucas 2:11</span></p>',
+        '<p class="lema">“For unto you is born this day in the city of David a Saviour, which is Christ the Lord.”<span>Luke 2:11</span></p>') +
+      '<div class="acciones-hero"><a class="btn claro lleno" href="#area">' + L('Entrar', 'Enter') + '</a></div>' +
+      '</div></header>' + guirnalda();
+    return h;
+  }
+  function panelHtml(c) {
+    var h = '<div class="resumen"><p class="num">' + deN(c.listos) + '</p><p>' + L('organizaciones entregaron su parte', 'organizations have submitted their part') + '</p><div class="luces" aria-hidden="true">' + c.e.map(function (e) { return '<i class="' + e + '"></i>'; }).join('') + '</div></div>';
+    h += '<div class="panel">' + ORGS.map(function (o, i) {
+      var d = orgData(o.id), n = (d.acciones || []).length, np = (d.personas || []).length;
+      var sub = n + (n === 1 ? L(' acción', ' action') : L(' acciones', ' actions')) + ' · ' + np + (np === 1 ? L(' persona', ' person') : L(' personas', ' people')) + (pie(d) ? ' · ' + pie(d) : '');
+      var bot = '<div class="fila"><a class="btn" href="#org-' + o.id + '">' + L('Abrir su parte', 'Open its part') + '</a>' + (S.esEditor && c.e[i] === 'ingresado' ? '<button class="btn" data-act="revisar" data-org="' + o.id + '">' + L('Marcar revisado', 'Mark as reviewed') + '</button>' : '') + '</div>';
+      return '<details><summary><b>' + esc(nomOrg(o)) + '</b>' + estadoHtml(c.e[i]) + '<span class="sub">' + esc(sub) + '</span></summary><div class="cont">' + contenidoOrg(d) + bot + '</div></details>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function areaHtml(corto) {
+    var h = cab(L('Plan del Área de Utah', 'Utah Area Plan'), esc(A(AREA.lema)));
+    h += '<div class="area-top"><p class="eyebrow">' + L('Visión', 'Vision') + '</p><p class="vision">' + esc(A(AREA.vision)) + '</p></div>';
+    h += '<h3>' + L('Tres enfoques', 'Three focus areas') + '</h3><div class="enfoques">' + AREA.enfoques.map(function (e, i) { return '<div class="enfoque"><p class="n">' + (i + 1) + '</p><h3>' + esc(A(e[0])) + '</h3><p class="small">' + esc(A(e[1])) + '</p></div>'; }).join('') + '</div>';
+    h += '<h3>' + L('Indicadores clave', 'Key indicators') + '</h3><p class="small muted">' + L('Medidas de progreso para guiar el plan de cada organización. El plan del área no fija cifras meta para el barrio.', 'Measures of progress to guide each organization’s plan. The area plan does not set numeric targets for the ward.') + '</p><div class="indicadores">' +
+      AREA.indicadores.map(function (x, i) { return '<div class="indicador"><span class="n">' + (i + 1) + '</span><p><b>' + esc(indNom(x)) + '</b><span class="small muted">' + esc(indDesc(x)) + '</span></p></div>'; }).join('') + '</div>';
+    if (!corto) h += '<p class="small muted">' + L('Lista indicada por el consejo de barrio. Confírmala con el plan vigente en <a href="https://www.churchofjesuschrist.org/my-home/areas/utah/utah-area-plan?lang=spa" target="_blank" rel="noopener">la página del Área de Utah</a>.',
+      'List provided by the ward council. Confirm it against the current plan on <a href="https://www.churchofjesuschrist.org/my-home/areas/utah/utah-area-plan?lang=eng" target="_blank" rel="noopener">the Utah Area page</a>.') + '</p>';
+    return h;
+  }
+  function consejoHtml(c) {
+    return cab(L('Consejo de Barrio', 'Ward Council'), L('¿A qué organización perteneces?', 'Which organization are you in?'), L('Elige tu organización para llenar su parte del plan misional 2027.', 'Choose your organization to fill in its part of the 2027 missionary plan.')) +
+      '<div class="orgs">' + ORGS.map(function (o, i) {
+        var l = o.lideres[0];
+        return '<a class="org-card" href="#org-' + o.id + '"><div class="fila entre"><h3>' + esc(nomOrg(o)) + '</h3>' + estadoHtml(c.e[i]) + '</div><p class="lid">' + (l ? esc(cargo(l[0]) + ': ' + l[1]) : L('Asesores del Sacerdocio Aarónico', 'Aaronic Priesthood advisers')) + '</p><span class="ir">' + L('Entrar a nuestra parte →', 'Go to our part →') + '</span></a>';
+      }).join('') + '</div>';
+  }
+
+  function vOrg(id) {
+    var o = ORG[id];
+    if (!W || W.id !== id) W = { id: id, data: clone(orgData(id)), sucio: false };
+    var d = W.data; if (!d.personas) d.personas = []; if (!d.acciones) d.acciones = [];
+    var e = estadoDe(orgData(id));
+    var h = '<main><div class="in"><section>';
+    h += '<div class="cab"><p class="eyebrow"><a href="#consejo">' + L('← Consejo de Barrio', '← Ward Council') + '</a></p><div class="fila entre"><h2>' + esc(nomOrg(o)) + '</h2>' + estadoHtml(e) + '</div><span class="regla"></span><p class="muted">' + L('Plan misional de nuestra organización para 2027.', 'Our organization’s missionary plan for 2027.') + '</p></div>';
+    h += avisoConexion();
+    h += '<div class="aviso">' + L('Lo que guardes aquí queda en este teléfono. Para que tu parte llegue al plan del consejo, al terminar toca «Enviar por WhatsApp» y mándala al secretario.', 'What you save here stays on this phone. To get your part into the council’s plan, tap “Send by WhatsApp” when you finish and send it to the clerk.') + '</div>';
+    h += '<div class="tarjeta"><p class="eyebrow">' + L('Líderes', 'Leaders') + '</p>' + (lideresHtml(o) || '<p class="vacio">' + L('Sin líderes registrados.', 'No leaders on record.') + '</p>') + '</div>';
+    h += '<div class="guia"><p class="eyebrow">' + L('Guía: indicadores clave del Plan del Área', 'Guide: key indicators of the Area Plan') + '</p><ol>' + AREA.indicadores.map(function (x) { return '<li>' + esc(indNom(x)) + '</li>'; }).join('') + '</ol>' +
+      (metas().length ? '<p class="eyebrow">' + L('Metas del barrio 2027', 'Ward goals 2027') + '</p><div class="metas-mini">' + metas().map(function (m) { return '<span class="chip">' + esc(m.n) + ' ' + esc(tx(m.t)) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    h += '<div class="tarjeta"><label class="f" for="f-plan"><span class="f-t">' + L('Todo lo que vamos a hacer en 2027', 'Everything we will do in 2027') + '</span>' + L('Escriban con libertad: compromisos, actividades, cómo van a ayudar y a quién. Guíense por los indicadores clave.', 'Write freely: commitments, activities, how you will help and whom. Let the key indicators guide you.') + '</label>' +
+      '<textarea class="grande" id="f-plan" data-bind="plan" placeholder="' + L('Por ejemplo: cada mes visitaremos a…, invitaremos a…, acompañaremos a los misioneros…', 'For example: each month we will visit…, we will invite…, we will go with the missionaries…') + '">' + esc(d.plan) + '</textarea></div>';
+    h += '<div class="tarjeta"><label class="f" for="f-meta">' + L('Meta de la organización para 2027', 'Organization goal for 2027') + '<textarea id="f-meta" data-bind="meta">' + esc(tx(d.meta)) + '</textarea></label>' +
+      '<label class="f" for="f-lema">' + L('Frase o lema (opcional)', 'Motto or phrase (optional)') + '<input id="f-lema" data-bind="lema" value="' + esc(tx(d.lema)) + '"></label></div>';
+    h += '<div class="tarjeta"><h3>' + L('Personas con las que queremos trabajar', 'People we want to work with') + '</h3><p class="small muted">' + L('Escriban el nombre de cada persona o familia y, si quieren, cómo la van a ayudar.', 'Write the name of each person or family and, if you like, how you will help them.') + '</p>' +
+      d.personas.map(function (p, i) {
+        return '<div class="item-edit"><div class="g2"><label class="f" for="p-n-' + i + '">' + L('Nombre', 'Name') + '<input id="p-n-' + i + '" data-bind="personas.' + i + '.nombre" value="' + esc(p.nombre) + '"></label>' +
+          '<label class="f" for="p-o-' + i + '">' + L('Cómo la vamos a ayudar', 'How we will help') + '<input id="p-o-' + i + '" data-bind="personas.' + i + '.nota" value="' + esc(p.nota) + '"></label></div>' +
+          '<div><button class="btn quitar" data-act="quitar" data-lista="personas" data-i="' + i + '">' + L('Quitar', 'Remove') + '</button></div></div>';
+      }).join('') + '<div class="fila"><button class="btn" data-act="agregar-persona">' + L('+ Agregar persona', '+ Add person') + '</button></div></div>';
+    h += '<div class="tarjeta"><h3>' + L('Acciones', 'Actions') + '</h3><p class="small muted">' + L('Cada acción con el indicador clave que apoya, quién la hace, cuándo y cómo va.', 'Each action with the key indicator it supports, who does it, when, and how it is going.') + '</p>' +
+      d.acciones.map(function (a, i) {
+        var p = 'acciones.' + i;
+        return '<div class="item-edit"><label class="f" for="a-t-' + i + '">' + L('Acción ', 'Action ') + (i + 1) + '<textarea id="a-t-' + i + '" data-bind="' + p + '.t">' + esc(tx(a.t)) + '</textarea></label>' +
+          '<label class="f" for="a-i-' + i + '">' + L('Indicador clave que apoya', 'Key indicator it supports') + '<select id="a-i-' + i + '" data-bind="' + p + '.indicador"><option value="">' + L('(ninguno en particular)', '(none in particular)') + '</option>' + AREA.indicadores.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (a.indicador === x[0] ? ' selected' : '') + '>' + esc(indNom(x)) + '</option>'; }).join('') + '</select></label>' +
+          '<div class="g2"><label class="f" for="a-r-' + i + '">' + L('Responsable', 'Responsible') + '<input id="a-r-' + i + '" data-bind="' + p + '.resp" value="' + esc(tx(a.resp)) + '"></label>' +
+          '<label class="f" for="a-f-' + i + '">' + L('Fecha', 'Date') + '<input type="date" id="a-f-' + i + '" data-bind="' + p + '.fecha" value="' + esc(a.fecha) + '"></label></div>' +
+          '<label class="f" for="a-e-' + i + '">' + L('Estado', 'Status') + '<select id="a-e-' + i + '" data-bind="' + p + '.est">' + EST_KEYS.map(function (k) { return '<option value="' + k + '"' + ((a.est || 'porhacer') === k ? ' selected' : '') + '>' + EST_ACC(k) + '</option>'; }).join('') + '</select></label>' +
+          '<div><button class="btn quitar" data-act="quitar" data-lista="acciones" data-i="' + i + '">' + L('Quitar acción', 'Remove action') + '</button></div></div>';
+      }).join('') + '<div class="fila"><button class="btn" data-act="agregar-accion">' + L('+ Agregar acción', '+ Add action') + '</button></div></div>';
+    h += '<div class="tarjeta"><h3>' + L('Entregar nuestra parte', 'Submit our part') + '</h3><label class="f" for="f-por">' + L('¿Quién la llena?', 'Who is filling it in?') + '<input id="f-por" data-bind="ingresoPor" value="' + esc(tx(d.ingresoPor)) + '" placeholder="' + L('Nombre y llamamiento', 'Name and calling') + '"></label>' +
+      '<p class="small muted">' + L('«Guardar» deja tu parte en este teléfono para que sigas editando. Cuando esté lista, usa «Guardar y entregar» y luego «Enviar por WhatsApp».', '“Save” keeps your part on this phone so you can keep editing. When it is ready, use “Save and submit” and then “Send by WhatsApp”.') + '</p>';
+    h += '<div class="fila"><button class="btn" data-act="guardar"' + (guardando ? ' disabled' : '') + '>' + L('Guardar', 'Save') + '</button><button class="btn lleno" data-act="entregar"' + (guardando ? ' disabled' : '') + '>' + L('Guardar y entregar', 'Save and submit') + '</button></div>' +
+      '<div class="fila"><a class="btn" id="wa" target="_blank" rel="noopener" href="' + enlaceWA() + '">' + L('Enviar por WhatsApp', 'Send by WhatsApp') + '</a></div>';
+    h += '</div></section></div></main>';
+    return h;
+  }
+
+  function vPanel() { var c = cuenta(); return '<main><div class="in">' + avisoConexion() + '<p class="aviso">' + L('Este panel muestra lo guardado en este teléfono: lo que llenaste aquí y las partes que cargaste desde WhatsApp.', 'This dashboard shows what is saved on this phone: what you filled in here and the parts you loaded from WhatsApp.') + '</p><section>' + cab(L('Panel global', 'Overall dashboard'), L('Lo que ha llenado el consejo', 'What the council has filled in'), L('Estado y contenido de cada organización, al momento.', 'Status and content of each organization, up to the minute.')) + panelHtml(c) + '</section>' + importarHtml() + '</div></main>'; }
+  function vArea() { return '<main><div class="in"><section>' + areaHtml(false) + '</section><div class="fila" style="justify-content:center;margin-top:8px"><a class="btn lleno" href="#consejo">' + L('Siguiente: Consejo de Barrio →', 'Next: Ward Council →') + '</a></div></div></main>'; }
+  function vConsejo() { return '<main><div class="in">' + avisoConexion() + '<section>' + consejoHtml(cuenta()) + '</section></div></main>'; }
+  function vPlan() {
+    var c = cuenta();
+    var h = '<main><div class="in">' + avisoConexion() + '<article class="doc"><header class="doc-cab">' + estrella(40, 'var(--gold)') + '<p class="eyebrow">' + NOMBRE_BARRIO() + ' · ' + ESTACA() + '</p><h2>' + L('Consejo de Barrio — Plan Misional 2027', 'Ward Council — Missionary Plan 2027') + '</h2>' +
+      '<p class="small" style="opacity:.85">' + deN(c.listos) + ' ' + L('organizaciones entregaron su parte', 'organizations have submitted their part') + '</p></header>' + guirnalda() + '<div class="doc-cuerpo">';
+    if (S.barrio && S.barrio.proposito) h += '<div class="bloque" style="text-align:center"><p class="t">' + L('Propósito', 'Purpose') + '</p><p style="font-family:var(--serif);font-size:1.2rem">' + esc(tx(S.barrio.proposito)) + '</p></div>';
+    if (metas().length) h += '<div class="bloque"><p class="t">' + L('Metas del barrio 2027', 'Ward goals 2027') + '</p><div class="metas">' + metas().map(function (m) { return '<div class="meta"><p class="n">' + esc(m.n) + '</p><p class="t">' + esc(tx(m.t)) + '</p></div>'; }).join('') + '</div></div>';
+    h += '<div class="bloque"><p class="t">' + L('Plan del Área de Utah', 'Utah Area Plan') + '</p><p><b>' + esc(A(AREA.vision)) + '</b></p><p class="small muted">' + L('Enfoques: ', 'Focus areas: ') + AREA.enfoques.map(function (e) { return esc(A(e[0])); }).join(' · ') + L('. Indicadores clave: ', '. Key indicators: ') + AREA.indicadores.map(function (x) { return esc(indNom(x)); }).join(' · ') + '.</p></div>';
+    ORGS.forEach(function (o, i) {
+      var d = orgData(o.id);
+      h += '<section class="doc-org"><div class="fila entre"><h3>' + esc(nomOrg(o)) + '</h3>' + estadoHtml(c.e[i]) + '</div>' +
+        (o.lideres.length ? '<p class="lideres-linea">' + o.lideres.map(function (l) { return esc(cargo(l[0])) + ': ' + esc(l[1]); }).join(' · ') + '</p>' : '') + contenidoOrg(d) + '</section>';
+    });
+    h += '<div class="adorno">' + acebo(60) + '</div></div></article></div></main>';
+    return h;
+  }
+
+  /* ======== WhatsApp (para quien solo puede ver) ======== */
+  function codificar(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+  function decodificar(s) { return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+  function mensajeWA() {
+    var o = ORG[W.id], d = W.data;
+    var t = L('Plan Misional 2027 · ', 'Missionary Plan 2027 · ') + nomOrg(o) + '\n\n';
+    if (d.meta) t += L('Meta: ', 'Goal: ') + tx(d.meta) + '\n\n';
+    if (d.plan) t += d.plan + '\n\n';
+    if (d.personas.length) t += L('Personas: ', 'People: ') + d.personas.map(function (p) { return p.nombre; }).join(', ') + '\n\n';
+    if (d.acciones.length) t += L('Acciones:\n', 'Actions:\n') + d.acciones.map(function (a, i) { return (i + 1) + '. ' + tx(a.t); }).join('\n') + '\n\n';
+    return t + L('Código para cargar en el plan:\n', 'Code to load into the plan:\n') + 'JW27:' + codificar({ id: W.id, data: d });
+  }
+  function enlaceWA() { return 'https://wa.me/?text=' + encodeURIComponent(mensajeWA()); }
+  function importarHtml() {
+    return '<section><details class="tarjeta"><summary><b>' + L('Cargar una parte recibida por WhatsApp', 'Load a part received by WhatsApp') + '</b></summary><p class="small muted">' + L('Pega el mensaje completo. La página lee el código del final y guarda esa parte en el plan.', 'Paste the whole message. The page reads the code at the end and saves that part in the plan.') + '</p>' +
+      '<textarea id="f-importar" placeholder="' + L('Pega aquí el mensaje con el código JW27…', 'Paste the message with the JW27 code here…') + '"></textarea><div class="fila"><button class="btn lleno" data-act="importar">' + L('Cargar en el plan', 'Load into the plan') + '</button></div></details>' +
+      '<details class="tarjeta"><summary><b>' + L('Respaldo del plan completo', 'Full plan backup') + '</b></summary><p class="small muted">' + L('Esta página guarda en cada teléfono por separado. Descarga un archivo con todo el plan de este teléfono para guardarlo o pasarlo a otro teléfono, y cárgalo allí.', 'This page saves on each phone separately. Download a file with the whole plan from this phone to keep it or move it to another phone, and load it there.') + '</p>' +
+      '<div class="fila"><button class="btn" data-act="respaldo-bajar">' + L('Descargar respaldo', 'Download backup') + '</button><label class="btn" for="f-respaldo">' + L('Cargar respaldo', 'Load backup') + '</label><input type="file" id="f-respaldo" accept=".json,application/json" hidden></div></details></section>';
+  }
+
+  /* ======== Guardar ======== */
+  async function guardarOrg(id, data, msg) {
+    if (!db) { toast(L('No hay conexión con los datos compartidos.', 'No connection to the shared data.')); return false; }
+    guardando = true; render(true);
+    try {
+      await db.doc('orgs/' + id).set(data);
+      toast(msg || L('Guardado.', 'Saved.')); return true;
+    } catch (e) {
+      if (e && e.code === 'invalid_argument') { S.puedeEscribir = false; toast(L('Tu acceso es solo para ver. Usa «Enviar por WhatsApp».', 'Your access is view only. Use “Send by WhatsApp”.')); }
+      else toast(L('No se pudo guardar en este teléfono. Usa «Enviar por WhatsApp» para no perder tu parte.', 'Could not save on this phone. Use “Send by WhatsApp” so you do not lose your part.'));
+      return false;
+    } finally { guardando = false; render(true); }
+  }
+  function limpiar(d) {
+    var x = clone(d);
+    x.personas = (x.personas || []).filter(function (p) { return String(p.nombre || '').trim(); });
+    x.acciones = (x.acciones || []).filter(function (a) { return String(a.t || '').trim(); });
+    x.actualizado = new Date().toISOString();
+    return x;
+  }
+  async function guardarW(entregar) {
+    var d = limpiar(W.data);
+    if (entregar) d.estado = d.estado === 'revisado' ? 'revisado' : 'ingresado';
+    else if (d.estado !== 'ingresado' && d.estado !== 'revisado') d.estado = tieneAlgo(d) ? 'borrador' : 'pendiente';
+    var ok = await guardarOrg(W.id, d, entregar ? L('Entregado. Ya aparece en el panel.', 'Submitted. It now shows on the dashboard.') : L('Guardado.', 'Saved.'));
+    if (ok) { W = { id: W.id, data: clone(d), sucio: false }; barra(); render(true); }
+  }
+
+  /* ======== Render ======== */
+  function vistaActual() {
+    var h = (location.hash || '').slice(1);
+    if (h.indexOf('org-') === 0 && ORG[h.slice(4)]) return { v: 'org', id: h.slice(4) };
+    if (VISTA_IDS.indexOf(h) >= 0) return { v: h };
+    return { v: 'inicio' };
+  }
+  var ultima = '';
+  function render(misma) {
+    var va = vistaActual(), clave = va.v + (va.id || ''), y = window.scrollY;
+    if (clave !== ultima && W && !W.sucio) W = null;
+    var cuerpo = va.v === 'org' ? vOrg(va.id) : va.v === 'panel' ? vPanel() : va.v === 'area' ? vArea() : va.v === 'consejo' ? vConsejo() : va.v === 'plan-completo' ? vPlan() : vInicio();
+    $('app').innerHTML = nav(va.v === 'org' ? 'consejo' : va.v) + cuerpo +
+      '<footer><div class="in"><p>' + NOMBRE_BARRIO() + ' · ' + ESTACA() + ' · ' + L('Plan Misional de Barrio 2027.', 'Ward Missionary Plan 2027.') + '</p><p>' +
+      L('Fuentes: Manual General capítulo 23, Plan del Área de Utah y plan 2027 de la Sociedad de Socorro. Líderes según LCR al 28 nov 2026.', 'Sources: General Handbook chapter 23, Utah Area Plan and the Relief Society 2027 plan. Leaders per LCR as of Nov 28, 2026.') + '</p></div></footer>';
+    var cv = $('nieve'); if (cv) nieve(cv);
+    if (misma || clave === ultima) window.scrollTo(0, y); else window.scrollTo(0, 0);
+    ultima = clave;
+    barra();
+  }
+  // La barra se arma una sola vez (y de nuevo solo al cambiar de idioma); luego solo cambia su texto y si se ve.
+  function barra() {
+    var b = $('barra');
+    if (!b.firstChild) b.innerHTML = '<div class="in"><p id="b-t"></p><div class="fila"><button class="btn" data-act="descartar" id="b-d">' + L('Descartar', 'Discard') + '</button><button class="btn lleno" data-act="guardar" id="b-g">' + L('Guardar', 'Save') + '</button></div></div>';
+    var ver = !!(W && W.sucio && vistaActual().v === 'org' && S.puedeEscribir !== false);
+    if (b.hidden === ver) b.hidden = !ver;
+    $('b-t').textContent = guardando ? L('Guardando…', 'Saving…') : L('Cambios sin guardar', 'Unsaved changes');
+    $('b-d').disabled = $('b-g').disabled = guardando;
+  }
+  function setPath(path, v) { var ks = path.split('.'), o = W.data; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; W.sucio = true; barra(); var wa = $('wa'); if (wa) wa.href = enlaceWA(); }
+
+  /* ======== Eventos ======== */
+  document.addEventListener('input', function (ev) { var b = ev.target.getAttribute && ev.target.getAttribute('data-bind'); if (b && W) setPath(b, ev.target.value); });
+  document.addEventListener('change', function (ev) { var b = ev.target.getAttribute && ev.target.getAttribute('data-bind'); if (b && W) setPath(b, ev.target.value); });
+  function sinPerderFoco(ev) { if (ev.target.closest && ev.target.closest('[data-act=guardar],[data-act=entregar]')) ev.preventDefault(); }
+  document.addEventListener('pointerdown', sinPerderFoco);
+  document.addEventListener('mousedown', sinPerderFoco);
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act]'); if (!t) return;
+    var a = t.dataset.act;
+    if (a === 'idioma') { if (t.dataset.l !== LANG) cambiarIdioma(t.dataset.l); return; }
+    if (a === 'respaldo-bajar') { bajarRespaldo(); return; }
+    if (a === 'guardar') { guardarW(false); return; }
+    if (a === 'entregar') { guardarW(true); return; }
+    if (a === 'descartar') { W = null; render(true); return; }
+    if (a === 'agregar-persona') { W.data.personas.push({ nombre: '', nota: '' }); W.sucio = true; render(true); var n = $('p-n-' + (W.data.personas.length - 1)); if (n) n.focus(); return; }
+    if (a === 'agregar-accion') { W.data.acciones.push({ t: '', indicador: '', resp: '', fecha: '', est: 'porhacer' }); W.sucio = true; render(true); var m = $('a-t-' + (W.data.acciones.length - 1)); if (m) m.focus(); return; }
+    if (a === 'quitar') { W.data[t.dataset.lista].splice(+t.dataset.i, 1); W.sucio = true; render(true); return; }
+    if (a === 'revisar') { var d = clone(orgData(t.dataset.org)); d.estado = 'revisado'; d.actualizado = new Date().toISOString(); guardarOrg(t.dataset.org, d, L('Marcado como revisado.', 'Marked as reviewed.')); return; }
+    if (a === 'importar') {
+      var txt = ($('f-importar').value || ''), mm = txt.match(/JW27:([A-Za-z0-9+/=]+)/);
+      if (!mm) { toast(L('No encontré el código JW27 en el mensaje.', 'I could not find the JW27 code in the message.')); return; }
+      try { var p = decodificar(mm[1]); if (!ORG[p.id]) throw 0; var x = limpiar(p.data || {}); if (x.estado !== 'ingresado' && x.estado !== 'revisado') x.estado = tieneAlgo(x) ? 'borrador' : 'pendiente'; guardarOrg(p.id, x, L('Cargada la parte de ', 'Loaded the part from ') + nomOrg(ORG[p.id]) + '.'); }
+      catch (e) { toast(L('El código no se pudo leer. Pide que lo envíen de nuevo.', 'The code could not be read. Ask them to send it again.')); }
+      return;
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    if (W && W.sucio && vistaActual().v !== 'org') toast(L('Tienes cambios sin guardar en ', 'You have unsaved changes in ') + nomOrg(ORG[W.id]) + '.');
+    render(false);
+  });
+
+  /* ======== Datos en este teléfono (copia de GitHub Pages: no hay base compartida) ======== */
+  var CLAVE = 'jw10-plan-misional-2027';
+  var SEMILLA = {"orgs": {"socorro": {"acciones": [{"est": "porhacer", "fecha": "", "indicador": "", "resp": "Presidencia de la Sociedad de Socorro", "t": "Coordinación con las misioneras: recibir, con autorización de las hermanas amigas, su nombre, apellido y teléfono cuando inicien o estén recibiendo las lecciones."}, {"est": "porhacer", "fecha": "", "indicador": "", "resp": "Presidencia de la Sociedad de Socorro", "t": "Acompañamiento en las visitas: pasar una lista para que las hermanas se anoten para acompañar a las misioneras. Registro: máximo una vez al mes por hermana."}, {"est": "porhacer", "fecha": "", "indicador": "", "resp": "Hermanas de la Sociedad de Socorro", "t": "Invitaciones personales: invitar especialmente a las hermanas amigas a las actividades y ayudarlas a sentirse incluidas y acompañadas."}, {"est": "porhacer", "fecha": "", "indicador": "", "resp": "Una integrante de la presidencia", "t": "Bienvenida en la Iglesia: una integrante de la presidencia las saluda al finalizar la reunión sacramental y las presenta a otras hermanas."}, {"est": "porhacer", "fecha": "", "indicador": "", "resp": "Presidencia de la Sociedad de Socorro", "t": "Participación de las hermanas: dedicar una clase de la Sociedad de Socorro a explicar el plan e invitar a todas a participar en la obra misional."}, {"est": "porhacer", "fecha": "", "indicador": "", "resp": "Presidencia de la Sociedad de Socorro", "t": "Continuidad y templo: plan de apoyo después del bautismo; motivarlas a asistir al templo, participar en historia familiar y avanzar en la senda de los convenios."}], "actualizado": "2026-11-28T00:00:00Z", "estado": "borrador", "ingresoPor": "Presidencia de la Sociedad de Socorro", "lema": "Que sientan el amor del Padre Celestial por medio de nosotras.", "meta": "Ayudar a dos hermanas a prepararse para el bautismo durante 2027, respetando sus decisiones y su progreso personal.", "nota": "Plan 2027 elaborado por la Sociedad de Socorro y precargado. La presidencia lo revisa y lo entrega.", "personas": [], "plan": ""}}, "barrio": {"metas": [{"id": "bautismos", "n": "14", "t": "bautismos en el año"}, {"id": "invitados", "n": "4", "t": "invitados en la reunión sacramental por mes"}, {"id": "amigos", "n": "1", "t": "amigo para enseñar por organización"}, {"id": "familias", "n": "6", "t": "familias rescatadas por ministración"}], "metasNota": "Precargadas con las metas de 2026. El consejo de barrio las ajusta para 2027.", "proposito": "Invitar a «venir a Cristo» mediante esfuerzos sencillos del barrio."}};
+  var memoria = null, hayDisco = true;
+  function leerTodo() {
+    if (memoria) return memoria;
+    var t = null; try { t = localStorage.getItem(CLAVE); } catch (e) { hayDisco = false; }
+    try { memoria = t ? JSON.parse(t) : null; } catch (e) { memoria = null; }
+    if (!memoria || typeof memoria !== 'object') memoria = clone(SEMILLA);
+    if (!memoria.orgs) memoria.orgs = {};
+    return memoria;
+  }
+  function escribirTodo() { try { localStorage.setItem(CLAVE, JSON.stringify(memoria)); return true; } catch (e) { hayDisco = false; return false; } }
+  function refrescar() { var m = leerTodo(); S.orgs = clone(m.orgs); S.barrio = m.barrio ? clone(m.barrio) : null; }
+  db = { doc: function (ruta) { return { set: async function (data) {
+    var m = leerTodo(), p = ruta.split('/');
+    if (p[0] === 'orgs') m.orgs[p[1]] = clone(data); else if (ruta === 'barrio/general') m.barrio = clone(data);
+    if (!escribirTodo()) throw new Error('sin-disco');
+    refrescar(); if (W && !W.sucio) W = null;
+  } }; } };
+  function bajarRespaldo() {
+    var m = leerTodo(), datos = JSON.stringify({ tipo: 'jw10-plan-misional-2027', guardado: new Date().toISOString(), orgs: m.orgs, barrio: m.barrio }, null, 2);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
+    a.download = 'plan-misional-2027-respaldo-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  document.addEventListener('change', function (ev) {
+    if (ev.target.id !== 'f-respaldo' || !ev.target.files || !ev.target.files[0]) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var x = JSON.parse(r.result); if (!x || x.tipo !== 'jw10-plan-misional-2027' || typeof x.orgs !== 'object') throw 0;
+        var m = leerTodo(); Object.keys(x.orgs).forEach(function (k) { if (ORG[k]) m.orgs[k] = x.orgs[k]; }); if (x.barrio) m.barrio = x.barrio;
+        escribirTodo(); refrescar(); W = null; render(true); toast(L('Respaldo cargado.', 'Backup loaded.'));
+      } catch (e) { toast(L('Ese archivo no es un respaldo de este plan.', 'That file is not a backup of this plan.')); }
+    };
+    r.readAsText(ev.target.files[0]);
+  });
+  window.addEventListener('storage', function (ev) { if (ev.key === CLAVE) { memoria = null; refrescar(); if (!(W && W.sucio)) render(true); } });
+  refrescar();
+  S.cargado = true; S.puedeEscribir = true; S.esEditor = true;
+  document.documentElement.lang = LANG;
+  if (LANG === 'en') document.title = 'Ward Council · Missionary Plan 2027';
+  render(false);
+  if (!hayDisco) toast(L('Este navegador no deja guardar. Usa «Enviar por WhatsApp» para no perder tu parte.', 'This browser does not allow saving. Use “Send by WhatsApp” so you do not lose your part.'));
+})();
+</script>
+
+</body>
+</html>
