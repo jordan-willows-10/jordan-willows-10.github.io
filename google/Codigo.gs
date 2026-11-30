@@ -89,12 +89,23 @@ function leer_(rol, desde) {
   return { ok: true, rol: rol, v: v, docs: docs };
 }
 
+// Solo el obispo autorizado (en config/aprobadores) escribe sus propias aprobaciones
+function esAprobador_(u, uid) {
+  if (!u || String(uid || '') !== u) return false;
+  var f = filas_();
+  for (var k = 0; k < f.vals.length; k++) if (String(f.vals[k][0]) === 'config/aprobadores') {
+    try { var x = JSON.parse(f.vals[k][1]); return Array.isArray(x.ids) && x.ids.indexOf(u) >= 0; } catch (err) { return false; }
+  }
+  return false;
+}
+
 function soloAdmin_(ruta) { return /^config\//.test(ruta) || ruta === 'barrio/lideres'; }
 
-function validar_(rol, ruta, datos, borrar) {
+function validar_(rol, ruta, datos, borrar, uid) {
   ruta = String(ruta || '');
   if (!RUTA_OK.test(ruta) || ruta.split('/').length % 2 !== 0) return 'ruta';
   if (soloAdmin_(ruta) && rol !== 'admin') return 'permiso';
+  if (/^aprobaciones\//.test(ruta) && rol !== 'admin' && !esAprobador_(ruta.split('/')[1], uid)) return 'permiso';
   if (!borrar) {
     if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) return 'datos';
     if (JSON.stringify(datos).length > MAX) return 'grande';
@@ -103,7 +114,7 @@ function validar_(rol, ruta, datos, borrar) {
 }
 
 function escribir_(rol, q, borrar) {
-  var err = validar_(rol, q.ruta, q.datos, borrar);
+  var err = validar_(rol, q.ruta, q.datos, borrar, q.uid);
   if (err) return { ok: false, error: err };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -125,7 +136,7 @@ function escribir_(rol, q, borrar) {
 function cargar_(rol, q) {
   if (rol !== 'admin') return { ok: false, error: 'permiso' };
   var docs = q.docs || {}, rutas = Object.keys(docs);
-  for (var j = 0; j < rutas.length; j++) { var e = validar_(rol, rutas[j], docs[rutas[j]], false); if (e) return { ok: false, error: e, ruta: rutas[j] }; }
+  for (var j = 0; j < rutas.length; j++) { var e = validar_(rol, rutas[j], docs[rutas[j]], false, q.uid); if (e) return { ok: false, error: e, ruta: rutas[j] }; }
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     var f = filas_(), pos = {}, ahora = new Date(), por = String(q.nombre || '').slice(0, 80);

@@ -257,6 +257,16 @@ details > summary { cursor: pointer; }
 .idioma button[aria-pressed="true"] { background: var(--blue) !important; color: #fff !important; }
 @media (max-width: 760px) { .nav .marca { order: 0; } .idioma { order: 1; margin-left: auto; } .tabs { order: 2; } }
 
+/* Aprobación del obispo */
+details.ob-aprobada { border-color: var(--ok); background: color-mix(in srgb, var(--ok-soft) 45%, var(--bg)); }
+details.ob-pendiente { border-left: 4px solid var(--warn); }
+details.ob-cambios { border-left: 4px solid var(--bad); }
+tr.ob-aprobada td { background: color-mix(in srgb, var(--ok-soft) 55%, transparent); }
+.ob-aviso p { margin: 6px 0 0; }
+a.ob-llamado { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--fg); text-decoration: none; border: 1px solid var(--warn); }
+a.ob-llamado span { color: var(--blue); font-weight: 600; }
+.decidir-plan { border-top: 1px solid var(--line); padding-top: 12px; }
+
 /* Entrada con código del consejo */
 .entrada { display: none; padding-top: 24px; padding-bottom: 40px; }
 .entrada form { max-width: 460px; margin: 0 auto; }
@@ -1153,16 +1163,89 @@ function decidir(id, d) {
   }, function () { toast('No se pudo guardar la decisión. Inténtalo otra vez.'); render(); });
 }
 
+/* ---------- Aprobación del obispo para el plan de cada organización ---------- */
+var subsPlan = {};
+function suscribirPlanes() {
+  S.decPlan = S.decPlan || {};
+  Object.keys(subsPlan).forEach(function (u) { if (S.aprobadores.indexOf(u) < 0) { subsPlan[u](); delete subsPlan[u]; delete S.decPlan[u]; } });
+  S.aprobadores.forEach(function (u) {
+    if (subsPlan[u] || !/^[A-Za-z0-9_\-.~:@+]+$/.test(u)) return;
+    subsPlan[u] = S.db.collection('aprobaciones/' + u + '/planes').onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data(); });
+      S.decPlan[u] = m; renderSuave();
+    }, function () { });
+  });
+}
+function planDecision(id) {
+  var mejor = null, dp = S.decPlan || {};
+  S.aprobadores.forEach(function (u) { var d = (dp[u] || {})[id]; if (d && (!mejor || String(d.fecha) > String(mejor.fecha))) { mejor = d; mejor._por = u; } });
+  return mejor;
+}
+function planObispo(id) {
+  var o = S.orgs[id] || {}, e = pmEstado(pmData(id)), d = planDecision(id), entregado = e === 'ingresado' || e === 'revisado';
+  if (d && d.act === (o.actualizado || '')) return { e: d.d === 'aprobada' ? 'aprobada' : 'cambios', d: d };
+  if (entregado) return { e: 'pendiente', d: d, cambio: !!d };
+  if (d && d.d === 'cambios') return { e: 'cambios', d: d };
+  return { e: 'noentregado', d: null };
+}
+var OB_TXT = { aprobada: '✓ Aprobado', pendiente: 'Falta por aprobar', cambios: 'Pide cambios', noentregado: 'Sin entregar' };
+var OB_CLASE = { aprobada: 'aprobada', pendiente: 'pendiente', cambios: 'cambios', noentregado: 'borrador' };
+function obPill(id) { var x = planObispo(id); return '<span class="pill e-' + OB_CLASE[x.e] + '">' + esc(OB_TXT[x.e]) + '</span>'; }
+function estadoCorto(id) { var x = planObispo(id); return x.e === 'noentregado' ? '<span class="pill e-borrador">' + esc(PM_ESTADOS[pmEstado(pmData(id))]) + '</span>' : obPill(id); }
+function obAviso(id) {
+  var x = planObispo(id), d = x.d;
+  if (x.e === 'aprobada') return '<div class="aviso ok ob-aviso"><b>✓ Plan aprobado por el obispo</b>' + (d.fecha ? ' <span class="small">· ' + esc(fechaDeIso(d.fecha)) + '</span>' : '') + (d.nota ? '<p>' + esc(d.nota) + '</p>' : '') + '</div>';
+  if (x.e === 'cambios') return '<div class="aviso bad ob-aviso"><b>El obispo pide cambios</b>' + (d.fecha ? ' <span class="small">· ' + esc(fechaDeIso(d.fecha)) + '</span>' : '') + '<p>' + esc(d.nota) + '</p><p class="small">Hagan los cambios y toquen «Guardar y entregar» otra vez.</p></div>';
+  if (x.e === 'pendiente') return '<div class="aviso warn ob-aviso"><b>Falta por aprobar.</b> ' + (x.cambio ? 'El plan cambió después de la última revisión; el obispo lo vuelve a revisar.' : 'El obispo todavía no lo revisa.') + '</div>';
+  return '<div class="aviso info ob-aviso">Cuando terminen, toquen «Guardar y entregar» para que el obispo lo revise.</div>';
+}
+function bloquePlan(id) {
+  return '<div class="stack-s decidir-plan"><label class="campo"><span>Sugerencias para los hermanos (opcional para aprobar)</span><textarea id="nota-plan-' + id + '" placeholder="Ej.: Excelente plan. Agreguen una fecha a cada acción."></textarea></label>' +
+    '<div class="row"><button class="ok-btn" data-acc="decidir-plan" data-d="aprobada" data-org="' + id + '">Aprobar</button><button class="bad-btn" data-acc="decidir-plan" data-d="cambios" data-org="' + id + '">Pedir cambios</button></div></div>';
+}
+function decidirPlan(id, d) {
+  if (!PM_ORG[id] || !S.uid || !esAprobador()) return;
+  var nota = ($('#nota-plan-' + id) || {}).value || '';
+  if (d === 'cambios' && !nota.trim()) { toast('Escribe qué cambios sugieres'); var t = $('#nota-plan-' + id); if (t) t.focus(); return; }
+  var doc = { d: d, nota: nota.trim(), act: (S.orgs[id] || {}).actualizado || '', fecha: new Date().toISOString(), org: id };
+  $$('[data-acc=decidir-plan][data-org="' + id + '"]').forEach(function (b) { b.disabled = true; });
+  S.db.doc('aprobaciones/' + S.uid + '/planes/' + id).set(doc).then(function () {
+    S.decPlan = S.decPlan || {}; S.decPlan[S.uid] = S.decPlan[S.uid] || {}; S.decPlan[S.uid][id] = doc;
+    toast(d === 'aprobada' ? 'Plan aprobado' : 'Cambios pedidos'); render();
+  }, function () { toast('No se pudo guardar la decisión. Inténtalo otra vez.'); render(); });
+}
+function pendientesObispo() {
+  var p = PM_ORGS.filter(function (o) { return planObispo(o.id).e === 'pendiente'; }).length;
+  var a = listaActs().filter(function (x) { var e = estadoDe(x); return e === 'pendiente' || e === 'cambio'; }).length;
+  return { planes: p, acts: a };
+}
+function seccionPlanes() {
+  var orden = { pendiente: 0, cambios: 1, noentregado: 2, aprobada: 3 }, cuenta = { pendiente: 0, cambios: 0, noentregado: 0, aprobada: 0 };
+  var lista = PM_ORGS.map(function (o) { var x = planObispo(o.id); cuenta[x.e]++; return { o: o, x: x }; });
+  lista.sort(function (a, b) { return orden[a.x.e] - orden[b.x.e]; });
+  var h = '<section class="stack-s"><h2>Planes misionales de las organizaciones</h2>' +
+    '<div class="cifras"><div class="cifra"><b>' + cuenta.pendiente + '</b><span>faltan por aprobar</span></div><div class="cifra"><b>' + cuenta.cambios + '</b><span>con cambios pedidos</span></div><div class="cifra"><b>' + cuenta.aprobada + '</b><span>aprobados</span></div><div class="cifra"><b>' + cuenta.noentregado + '</b><span>sin entregar</span></div></div>' +
+    '<p class="small muted">Toquen una organización para leer su plan' + (esAprobador() ? ' y aprobarlo o sugerir cambios.' : '.') + '</p><div class="stack-s">';
+  h += lista.map(function (it) {
+    var o = it.o, x = it.x, puede = esAprobador() && (x.e === 'pendiente' || x.e === 'cambios');
+    return '<details class="panel pm-det ob-' + x.e + '" data-k="ob-' + o.id + '" style="--c:' + orgDe(o.id).c + '"><summary><div class="row between"><b>' + esc(o.n) + '</b>' + estadoCorto(o.id) + '</div></summary>' +
+      '<div class="stack-s" style="margin-top:12px">' + obAviso(o.id) + (x.e === 'noentregado' && !pmTiene(pmData(o.id)) ? '<p class="muted">Todavía no han escrito su plan.</p>' : pmContenido(pmData(o.id), false, o.id)) +
+      (puede ? bloquePlan(o.id) : '') + '<div><a class="btn chico" href="#pm-' + o.id + '">Abrir su parte</a></div></div></details>';
+  }).join('');
+  return h + '</div></section>';
+}
+
 /* ---------- Aprobación ---------- */
 function vAprobacion() {
   var acts = listaActs();
   var grupos = { pendiente: [], cambios: [], aprobada: [], borrador: [] };
   acts.forEach(function (a) { var e = estadoDe(a); if (e === 'cambio') e = 'pendiente'; grupos[e].push(a); });
-  var h = '<div class="stack"><div class="stack-s"><h1>Aprobación del obispo</h1><p class="muted">El obispo revisa cada actividad enviada y la aprueba o pide cambios. La organización ve la respuesta al momento.</p></div>';
+  var h = '<div class="stack"><div class="stack-s"><h1>Aprobación del obispo</h1><p class="muted">El obispo revisa el plan de cada organización y cada actividad enviada, y los aprueba o sugiere cambios. Los hermanos ven la respuesta al momento.</p></div>';
   h += avisoAcceso();
-  if (esAprobador()) h += '<div class="aviso ok">Estás registrado como aprobador. Puedes aprobar desde esta lista.</div>';
+  if (esAprobador()) h += '<div class="aviso ok">Estás registrado como aprobador. Puedes aprobar los planes y las actividades desde esta página.</div>';
   else if (!S.aprobadores.length) h += '<div class="aviso warn">Todavía no hay un aprobador registrado. El obispo abre esta página y toca «Soy el obispo: registrarme como aprobador»; luego Yeison lo autoriza.</div>';
-  h += '<div class="cifras"><div class="cifra"><b>' + grupos.pendiente.length + '</b><span>por aprobar</span></div><div class="cifra"><b>' + grupos.cambios.length + '</b><span>con cambios pedidos</span></div><div class="cifra"><b>' + grupos.aprobada.length + '</b><span>aprobadas</span></div><div class="cifra"><b>' + grupos.borrador.length + '</b><span>borradores</span></div></div>';
+  h += seccionPlanes();
+  h += '<h2>Actividades</h2><div class="cifras"><div class="cifra"><b>' + grupos.pendiente.length + '</b><span>por aprobar</span></div><div class="cifra"><b>' + grupos.cambios.length + '</b><span>con cambios pedidos</span></div><div class="cifra"><b>' + grupos.aprobada.length + '</b><span>aprobadas</span></div><div class="cifra"><b>' + grupos.borrador.length + '</b><span>borradores</span></div></div>';
   function tarjeta(a) {
     var o = orgDe(a.org);
     var t = '<article class="panel stack-s"><div class="row between"><span class="orgchip"><span class="punto" style="background:' + o.c + '"></span>' + esc(o.n) + '</span>' + pill(estadoDe(a)) + '</div>' +
@@ -1175,7 +1258,7 @@ function vAprobacion() {
     if (esAprobador() && estadoDe(a) !== 'aprobada') t += bloqueDecidir(a);
     return t + '</article>';
   }
-  h += '<section class="stack-s"><h2>Por aprobar</h2>' + (grupos.pendiente.length ? grupos.pendiente.map(tarjeta).join('') : '<p class="muted">No hay actividades esperando aprobación.</p>') + '</section>';
+  h += '<section class="stack-s"><h2>Actividades por aprobar</h2>' + (grupos.pendiente.length ? grupos.pendiente.map(tarjeta).join('') : '<p class="muted">No hay actividades esperando aprobación.</p>') + '</section>';
   if (grupos.cambios.length) h += '<section class="stack-s"><h2>Con cambios pedidos</h2>' + grupos.cambios.map(tarjeta).join('') + '</section>';
   if (grupos.aprobada.length) {
     h += '<section class="stack-s"><div class="row between"><h2>Aprobadas</h2><button class="chico" data-acc="copiar-aprobadas">Copiar lista</button></div><p class="small muted">Con esta lista, el editor del calendario del barrio puede pasar las actividades al calendario oficial de la Iglesia.</p><div class="lista-ev">' +
@@ -1550,12 +1633,13 @@ function vInicio() {
   var apr = acts.filter(function (a) { return estadoDe(a) === 'aprobada'; }).length;
   var h = '<div class="stack"><div class="stack-s"><div class="eyebrow">Barrio Jordan Willows 10 · Estaca Lehi Utah Jordan Willows</div><h1>Consejo de Barrio 2027</h1>' +
     '<p class="muted">Las dos tareas del consejo en un solo lugar. Lo que se guarda aquí lo ven todos al momento.</p></div>' + avisoAcceso();
+  if (esAprobador()) { var po = pendientesObispo(); h += (po.planes + po.acts) ? '<a class="aviso warn ob-llamado" href="#aprobacion"><b>Obispo: tiene ' + po.planes + (po.planes === 1 ? ' plan' : ' planes') + ' y ' + po.acts + (po.acts === 1 ? ' actividad' : ' actividades') + ' por aprobar.</b> <span>Revisar ›</span></a>' : '<div class="aviso ok">Obispo: no hay nada pendiente por aprobar.</div>'; }
   h += '<div class="dos-grande">' +
     '<a class="puerta" href="#plan-misional"><h2>Plan misional 2027</h2><p class="cuenta"><b class="tnum">' + c.listos + ' de ' + PM_ORGS.length + '</b> organizaciones entregaron su parte</p><span class="btn primario">Llenar el plan</span></a>' +
     '<a class="puerta" href="#calendario"><h2>Calendario de actividades 2027</h2><p class="cuenta"><b class="tnum">' + acts.length + '</b> actividades · <b class="tnum">' + apr + '</b> aprobadas · entrega al obispo el 6 de diciembre</p><span class="btn primario">Agendar actividades</span></a>' +
     '</div>';
-  h += '<section class="panel stack-s"><h2>Cómo va cada organización</h2><p class="small muted">Toquen una organización para ver todo lo que llenó.</p><div class="tabla"><table><thead><tr><th>Organización</th><th>Plan</th><th class="num-col">Actividades</th></tr></thead><tbody>' +
-    PM_ORGS.map(function (o, i) { var n = actsDeOrg(o.id).length; return '<tr><td><a href="#pm-' + o.id + '">' + esc(o.n) + '</a></td><td>' + pmPill(c.e[i]) + '</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
+  h += '<section class="panel stack-s"><h2>Cómo va cada organización</h2><p class="small muted">Toquen una organización para ver todo lo que llenó.</p><div class="tabla"><table><thead><tr><th>Organización</th><th>Estado del plan</th><th class="num-col">Actividades</th></tr></thead><tbody>' +
+    PM_ORGS.map(function (o, i) { var n = actsDeOrg(o.id).length; return '<tr class="ob-' + planObispo(o.id).e + '"><td><a href="#pm-' + o.id + '">' + esc(o.n) + '</a></td><td>' + estadoCorto(o.id) + '</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
     ORGS.filter(function (o) { return !PM_ORG[o.id]; }).map(function (o) { var n = actsDeOrg(o.id).length; return '<tr><td>' + esc(o.n) + '</td><td class="muted small">No aplica</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
     '</tbody></table></div></section></div>';
   return h;
@@ -1606,7 +1690,8 @@ function vOrg(id) {
   if (!o) return '<div class="stack"><h1>No encontré esa organización</h1><p><a href="#plan-misional">Volver al plan misional</a></p></div>';
   if (!W || W.id !== id) W = { id: id, data: pmData(id), sucio: false };
   var d = W.data, e = pmEstado(pmData(id)), soloVer = S.puedeEscribir === false || S.sinBase;
-  var h = '<div class="stack"><div class="stack-s"><a href="#plan-misional" class="small">‹ Todas las organizaciones</a><div class="row between"><h1>' + esc(o.n) + '</h1>' + pmPill(e) + '</div><p class="muted">Plan misional de nuestra organización para 2027. ' + esc(pmPie(pmData(id))) + '</p></div>' + pmAviso();
+  var h = '<div class="stack"><div class="stack-s"><a href="#plan-misional" class="small">‹ Todas las organizaciones</a><div class="row between"><h1>' + esc(o.n) + '</h1>' + estadoCorto(id) + '</div><p class="muted">Plan misional de nuestra organización para 2027. ' + esc(pmPie(pmData(id))) + '</p></div>' + pmAviso() + obAviso(id);
+  if (esAprobador() && (planObispo(id).e === 'pendiente' || planObispo(id).e === 'cambios')) h += '<section class="panel stack-s"><h3>Su decisión, obispo</h3><p class="small muted">Lea el plan abajo y luego apruébelo o sugiera cambios. Los hermanos ven su respuesta arriba de su plan.</p>' + bloquePlan(id) + '</section>';
   if (soloVer && !S.sinBase) h += '<div class="aviso info">Tu acceso es solo para ver. Llena tu parte y envíala por WhatsApp con el botón del final; un editor la carga en el plan.</div>';
   h += '<details class="panel" data-k="lideres-' + id + '"><summary><b>Líderes de la organización</b></summary><div class="stack-s" style="margin-top:10px">' + (lideresHtml(o) || '<p class="muted">Sin líderes registrados.</p>') + '</div></details>';
   h += '<section class="sec"><h3>Meta y plan para 2027</h3>' +
@@ -1650,8 +1735,8 @@ function vPanelPM() {
   h += '<div class="stack-s">' + PM_ORGS.map(function (o, i) {
     var d = pmData(o.id), n = d.acciones.length, np = d.personas.length, na = actsDeOrg(o.id).length;
     var sub = n + (n === 1 ? ' acción' : ' acciones') + ' · ' + np + (np === 1 ? ' persona' : ' personas') + ' · ' + na + (na === 1 ? ' actividad' : ' actividades') + (pmPie(d) ? ' · ' + pmPie(d) : '');
-    var bot = '<div class="row"><a class="btn chico" href="#pm-' + o.id + '">Abrir su parte</a>' + (esEditor() && c.e[i] === 'ingresado' ? '<button class="chico ok-btn" data-acc="pm-revisar" data-org="' + o.id + '">Marcar revisado</button>' : '') + '</div>';
-    return '<details class="panel pm-det" data-k="' + o.id + '" style="--c:' + orgDe(o.id).c + '"><summary><div class="row between"><b>' + esc(o.n) + '</b>' + pmPill(c.e[i]) + '</div><span class="small muted">' + esc(sub) + '</span></summary><div class="stack-s" style="margin-top:12px">' + pmContenido(d, true, o.id) + bot + '</div></details>';
+    var bot = '<div class="row"><a class="btn chico" href="#pm-' + o.id + '">Abrir su parte</a>' + '' + '</div>';
+    return '<details class="panel pm-det" data-k="' + o.id + '" style="--c:' + orgDe(o.id).c + '"><summary><div class="row between"><b>' + esc(o.n) + '</b>' + estadoCorto(o.id) + '</div><span class="small muted">' + esc(sub) + '</span></summary><div class="stack-s" style="margin-top:12px">' + pmContenido(d, true, o.id) + bot + '</div></details>';
   }).join('') + '</div>';
   if (S.db && S.puedeEscribir !== false) h += '<details class="panel" data-k="importar"><summary><b>Cargar una parte recibida por WhatsApp</b></summary><div class="stack-s" style="margin-top:12px"><p class="small muted">Peguen el mensaje completo. La página lee el código JW27 del final y guarda esa parte en el plan.</p><textarea id="pm-importar" placeholder="Pega aquí el mensaje con el código JW27…"></textarea><div><button class="primario" data-acc="pm-importar">Cargar en el plan</button></div></div></details>';
   return h + '</div>';
@@ -1665,7 +1750,7 @@ function vPlanCompleto() {
   if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2><div class="metas">' + pmMetas().map(function (m) { return '<div class="cifra"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '</span></div>'; }).join('') + '</div></section>';
   h += '<section class="stack-s"><h2>Plan del Área de Utah</h2><p><b>' + esc(AREA.vision) + '</b></p><p class="small muted">Enfoques: ' + AREA.enfoques.map(function (e) { return esc(e[0]); }).join(' · ') + '. Indicadores clave: ' + AREA.indicadores.map(function (x) { return esc(x[0]); }).join(' · ') + '.</p></section>';
   PM_ORGS.forEach(function (o, i) {
-    h += '<section class="doc-org stack-s" style="--c:' + orgDe(o.id).c + '"><div class="row between"><h2>' + esc(o.n) + '</h2>' + pmPill(c.e[i]) + '</div>' +
+    h += '<section class="doc-org stack-s" style="--c:' + orgDe(o.id).c + '"><div class="row between"><h2>' + esc(o.n) + '</h2>' + estadoCorto(o.id) + '</div>' +
       (o.lideres.length ? '<p class="small muted">' + o.lideres.map(function (l) { return esc(l[0]) + ': ' + esc(l[1]); }).join(' · ') + '</p>' : '') + pmContenido(pmData(o.id), true, o.id) + '</section>';
   });
   return h + '</article><div class="row"><button data-acc="pm-copiar-plan">Copiar el plan como texto</button></div></div>';
@@ -1760,6 +1845,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   if (t.hasAttribute('data-dia')) { var f = t.getAttribute('data-dia'); S.sel = S.sel === f ? null : f; render(); var p = $('.dia-panel'); if (p && S.sel && window.innerWidth < 760) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
   var acc = t.getAttribute('data-acc');
+  if (acc === 'decidir-plan') { decidirPlan(t.getAttribute('data-org'), t.getAttribute('data-d')); return; }
   if (acc.indexOf('pm-') === 0) { pmAccion(acc, t); return; }
   if (acc === 'mes-ant' && S.mes > 0) { S.mes--; render(); }
   else if (acc === 'mes-sig' && S.mes < 11) { S.mes++; render(); }
@@ -1817,6 +1903,7 @@ document.addEventListener('change', function (ev) {
 /* ---------- Conexión a la base compartida ---------- */
 var subsDec = {};
 function suscribirDecisiones() {
+  suscribirPlanes();
   Object.keys(subsDec).forEach(function (u) { if (S.aprobadores.indexOf(u) < 0) { subsDec[u](); delete subsDec[u]; delete S.decisiones[u]; } });
   S.aprobadores.forEach(function (u) {
     if (subsDec[u] || !/^[A-Za-z0-9_\-.~:@+]+$/.test(u)) return;
@@ -1972,6 +2059,43 @@ var EN = {
   'Ese archivo no es un respaldo válido.': 'That file is not a valid backup.',
   'Cargando…': 'Loading…',
   'No hay conexión. Intenta otra vez.': 'No connection. Try again.',
+  'El obispo revisa el plan de cada organización y cada actividad enviada, y los aprueba o sugiere cambios. Los hermanos ven la respuesta al momento.': 'The bishop reviews each organization’s plan and each submitted activity, and approves them or suggests changes. Members see the answer right away.',
+  'Estás registrado como aprobador. Puedes aprobar los planes y las actividades desde esta página.': 'You are registered as an approver. You can approve the plans and the activities from this page.',
+  'Planes misionales de las organizaciones': 'Organizations’ mission plans',
+  'faltan por aprobar': 'waiting for approval',
+  'con cambios pedidos': 'with changes requested',
+  'aprobados': 'approved',
+  'sin entregar': 'not turned in',
+  'Toquen una organización para leer su plan y aprobarlo o sugerir cambios.': 'Tap an organization to read its plan and approve it or suggest changes.',
+  'Toquen una organización para leer su plan.': 'Tap an organization to read its plan.',
+  'Todavía no han escrito su plan.': 'They have not written their plan yet.',
+  'Abrir su parte': 'Open their part',
+  'Actividades': 'Activities',
+  'Actividades por aprobar': 'Activities waiting for approval',
+  '✓ Aprobado': '✓ Approved',
+  'Falta por aprobar': 'Waiting for approval',
+  'Pide cambios': 'Changes requested',
+  'Sin entregar': 'Not turned in',
+  'Estado del plan': 'Plan status',
+  '✓ Plan aprobado por el obispo': '✓ Plan approved by the bishop',
+  'El obispo pide cambios': 'The bishop asks for changes',
+  'Hagan los cambios y toquen «Guardar y entregar» otra vez.': 'Make the changes and tap “Save and turn in” again.',
+  'Falta por aprobar.': 'Waiting for approval.',
+  'El plan cambió después de la última revisión; el obispo lo vuelve a revisar.': 'The plan changed after the last review; the bishop will review it again.',
+  'El obispo todavía no lo revisa.': 'The bishop has not reviewed it yet.',
+  'Cuando terminen, toquen «Guardar y entregar» para que el obispo lo revise.': 'When you finish, tap “Save and turn in” so the bishop can review it.',
+  'Sugerencias para los hermanos (opcional para aprobar)': 'Suggestions for the members (optional to approve)',
+  'Ej.: Excelente plan. Agreguen una fecha a cada acción.': 'E.g.: Excellent plan. Add a date to each action.',
+  'Aprobar': 'Approve',
+  'Pedir cambios': 'Request changes',
+  'Escribe qué cambios sugieres': 'Write the changes you suggest',
+  'Plan aprobado': 'Plan approved',
+  'Cambios pedidos': 'Changes requested',
+  'No se pudo guardar la decisión. Inténtalo otra vez.': 'The decision could not be saved. Try again.',
+  'Su decisión, obispo': 'Your decision, Bishop',
+  'Lea el plan abajo y luego apruébelo o sugiera cambios. Los hermanos ven su respuesta arriba de su plan.': 'Read the plan below, then approve it or suggest changes. Members see your answer above their plan.',
+  'Obispo: no hay nada pendiente por aprobar.': 'Bishop: nothing is waiting for approval.',
+  'Revisar ›': 'Review ›',
   '2027-03-13 Conferencia de estaca': '2027-03-13 Stake conference', '14/03/2027 Conferencia de estaca': '14/03/2027 Stake conference',
   // Navegación y generales
   'Inicio': 'Home', 'Plan misional': 'Mission plan', 'Plan Misional': 'Mission Plan', 'Calendario': 'Calendar', 'Más': 'More',
@@ -2206,7 +2330,7 @@ var REGLAS = [
   [/^1 evento$/, '1 event'], [/^(\d+) even\.$/, '$1 events'], [/^\+(\d+) más$/, '+$1 more'], [/^Faltan (\d+) días$/, '$1 days left'], [/^Es mañana$/, 'It is tomorrow'], [/^Es hoy$/, 'It is today'],
   [/^La fecha ya pasó; el obispo sigue revisando$/, 'The date has passed; the bishop is still reviewing'], [/^Entrega al obispo · (.+)$/, function (m, f) { return 'Due to the bishop · ' + f; }],
   [/^Estaca Jordan Willows \((\d+) fechas\)$/, 'Jordan Willows Stake ($1 dates)'], [/^Fechas guardadas \((\d+)\)$/, 'Saved dates ($1)'], [/^(\d+) fechas encontradas\.$/, '$1 dates found.'],
-  [/^(\d+) fechas agregadas$/, '$1 dates added'], [/^Listo: (\d+) partes cargadas\.$/, 'Done: $1 parts loaded.'], [/^No se pudo cargar \((.+)\)\.$/, 'Could not load ($1).'], [/^Acción (\d+)$/, 'Action $1'], [/^Enfoque (\d+)$/, 'Focus $1'], [/^Mes de (\w+)$/, function (m, mes) { return 'Month of ' + (MES_EN[mes] || mes); }],
+  [/^(\d+) fechas agregadas$/, '$1 dates added'], [/^Listo: (\d+) partes cargadas\.$/, 'Done: $1 parts loaded.'], [/^No se pudo cargar \((.+)\)\.$/, 'Could not load ($1).'], [/^Acción (\d+)$/, 'Action $1'], [/^Obispo: tiene (\d+) (plan|planes) y (\d+) (actividad|actividades) por aprobar\.$/, function (m, p, x, a) { return 'Bishop: you have ' + p + (p === '1' ? ' plan' : ' plans') + ' and ' + a + (a === '1' ? ' activity' : ' activities') + ' waiting for approval.'; }], [/^Enfoque (\d+)$/, 'Focus $1'], [/^Mes de (\w+)$/, function (m, mes) { return 'Month of ' + (MES_EN[mes] || mes); }],
   [/^Sábados libres en (\w+):$/, function (m, mes) { return 'Free Saturdays in ' + (MES_EN[mes] || mes) + ':'; }], [/^ninguno$/, 'none'],
   [/^· Actividades del barrio: (\d+) · Fechas de la estaca: (\d+)( · Los días en verde están libres\. Toca un día para ver qué hay\.)?$/, function (m, a, b, c) { return '· Ward activities: ' + a + ' · Stake dates: ' + b + (c ? ' · Green days are free. Tap a day to see what is there.' : ''); }],
   [/^La agenda empieza en (\w+)\. Usa ‹ para ver meses anteriores\.$/, function (m, mes) { return 'The agenda starts in ' + (MES_EN[mes] || mes) + '. Use ‹ to see earlier months.'; }],
