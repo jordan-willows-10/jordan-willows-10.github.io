@@ -8,6 +8,7 @@
  *   Configuración del proyecto (engranaje) > Propiedades del script
  *   CLAVE_CONSEJO = código para todo el consejo de barrio
  *   CLAVE_ADMIN   = código solo para Yeison (autorizar al obispo, metas, líderes, respaldos)
+ *   HOJA_ID       = (si el script no está dentro de la hoja) el id de la hoja de Google de los datos
  *
  * Implementar > Nueva implementación > Aplicación web
  *   Ejecutar como: Yo
@@ -59,8 +60,13 @@ function atender_(q) {
 function version_() { return Number(PropertiesService.getScriptProperties().getProperty('VERSION') || 0); }
 function subirVersion_() { var v = version_() + 1; PropertiesService.getScriptProperties().setProperty('VERSION', String(v)); return v; }
 
+function libro_() {
+  var id = PropertiesService.getScriptProperties().getProperty('HOJA_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function hoja_(nombre) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = libro_();
   var h = ss.getSheetByName(nombre);
   if (!h) { h = ss.insertSheet(nombre); h.appendRow(['ruta', 'datos', 'actualizado', 'por']); h.setFrozenRows(1); }
   return h;
