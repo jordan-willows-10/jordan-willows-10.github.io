@@ -101,6 +101,14 @@ button:disabled { opacity: .5; cursor: default; }
 .cifra { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
 .cifra b { display: block; font-size: 1.45rem; font-family: var(--serif); font-variant-numeric: tabular-nums; }
 .cifra span { font-size: .88rem; color: var(--muted); }
+.cifra small.ref { display: block; font-size: .78rem; color: var(--muted); margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.nums input { max-width: 140px; }
+.sug-lista { display: flex; flex-direction: column; gap: 10px; }
+.sug { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.sug p { grid-column: 1 / -1; margin: 0; }
+.sug-ok { display: flex; gap: 8px; align-items: flex-start; }
+.sug-n { width: 90px; }
 @media (max-width: 520px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .cifra { padding: 10px; } .cifra b { font-size: 1.3rem; } .cifra span { font-size: .85rem; line-height: 1.25; display: block; } }
 .orgs-avance { display: flex; flex-wrap: wrap; gap: 6px; }
 .orgchip { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; padding: 4px 10px; border-radius: 999px; background: var(--soft); }
@@ -1586,9 +1594,9 @@ var PM_CLASE = { pendiente: 'pendiente', borrador: 'borrador', ingresado: 'aprob
 var EST_ACC = { porhacer: 'Por iniciar', enmarcha: 'En marcha', hecho: 'Hecho' };
 var W = null; // copia de trabajo de la organización abierta: { id, data, sucio }
 
-function pmVacia() { return { plan: '', meta: '', lema: '', personas: [], acciones: [], estado: 'pendiente', ingresoPor: '', actualizado: '' }; }
-function pmData(id) { var d = S.orgs[id], v = pmVacia(); if (d) Object.keys(d).forEach(function (k) { v[k] = d[k]; }); v = clon(v); if (!Array.isArray(v.personas)) v.personas = []; if (!Array.isArray(v.acciones)) v.acciones = []; return v; }
-function pmTiene(o) { return !!(String(o.plan || '').trim() || String(o.meta || '').trim() || (o.acciones || []).length || (o.personas || []).length); }
+function pmVacia() { return { plan: '', meta: '', lema: '', personas: [], acciones: [], numeros: {}, estado: 'pendiente', ingresoPor: '', actualizado: '' }; }
+function pmData(id) { var d = S.orgs[id], v = pmVacia(); if (d) Object.keys(d).forEach(function (k) { v[k] = d[k]; }); v = clon(v); if (!Array.isArray(v.personas)) v.personas = []; if (!Array.isArray(v.acciones)) v.acciones = []; if (!v.numeros || typeof v.numeros !== 'object' || Array.isArray(v.numeros)) v.numeros = {}; return v; }
+function pmTiene(o) { return !!(String(o.plan || '').trim() || String(o.meta || '').trim() || (o.acciones || []).length || (o.personas || []).length || Object.keys(pmNumeros(o)).length); }
 function pmEstado(o) { if (o.estado === 'ingresado' || o.estado === 'revisado') return o.estado; return pmTiene(o) ? 'borrador' : 'pendiente'; }
 function pmPill(e) { return '<span class="pill e-' + PM_CLASE[e] + '">' + esc(PM_ESTADOS[e]) + '</span>'; }
 function pmCuenta() { var e = PM_ORGS.map(function (o) { return pmEstado(pmData(o.id)); }); return { e: e, listos: e.filter(function (x) { return x === 'ingresado' || x === 'revisado'; }).length }; }
@@ -1615,6 +1623,7 @@ function lideresHtml(o) {
 function pmContenido(d, conActs, id) {
   var h = '';
   if (d.meta) h += '<div class="bloque"><div class="eyebrow">Meta 2027</div><p>' + esc(d.meta) + '</p></div>';
+  h += pmNumerosHtml(d);
   if (d.lema) h += '<p class="lema-org">«' + esc(String(d.lema).replace(/^«|»$/g, '')) + '»</p>';
   if (d.plan) h += '<div class="bloque"><div class="eyebrow">Todo lo que vamos a hacer en 2027</div><p class="texto-plan">' + esc(d.plan) + '</p></div>';
   if (d.personas.length) h += '<div class="bloque"><div class="eyebrow">Personas con las que vamos a trabajar</div><div class="orgs-avance">' + d.personas.map(function (p) { return '<span class="orgchip">' + esc(p.nombre) + (p.nota ? ' · <i>' + esc(p.nota) + '</i>' : '') + '</span>'; }).join('') + '</div></div>';
@@ -1659,7 +1668,8 @@ function vPlanMisional() {
   var h = '<div class="stack">' + pmSubnav('plan-misional') +
     '<div class="stack-s"><div class="eyebrow">Consejo de Barrio</div><h1>Plan Misional del Barrio 2027</h1>' +
     (b.proposito ? '<p class="proposito">' + esc(b.proposito) + '</p>' : '') + '</div>' + pmAviso() + avisoAcceso();
-  if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2><div class="metas">' + pmMetas().map(function (m) { return '<div class="cifra"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '</span></div>'; }).join('') + '</div>' + (b.metasNota ? '<p class="small muted">' + esc(b.metasNota) + '</p>' : '') + '</section>';
+  if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2>' + pmTilesMetas() + (b.metasNota ? '<p class="small muted">' + esc(b.metasNota) + '</p>' : '') + '</section>';
+  h += pmPanelSugerencias();
   if (pmListo()) h += '<section class="panel">' + bloquePlanListo() + '</section>';
   if (esEditor() && S.db) h += pmEditorMetas();
   h += '<section class="stack-s"><h2>¿A qué organización perteneces?</h2><p class="muted">Elige tu organización para llenar su parte. <b class="tnum">' + c.listos + ' de ' + PM_ORGS.length + '</b> ya la entregaron.</p><div class="org-cards">' +
@@ -1708,6 +1718,7 @@ function vOrg(id) {
     '<label class="campo"><span>Meta de la organización para 2027</span><textarea data-bind="meta">' + esc(d.meta) + '</textarea></label>' +
     '<label class="campo"><span>Frase o lema (opcional)</span><input type="text" data-bind="lema" value="' + esc(d.lema) + '"></label>' +
     '<label class="campo"><span>Todo lo que vamos a hacer en 2027</span><small class="ayuda">Escriban con libertad: compromisos, actividades, cómo van a ayudar y a quién.</small><textarea class="grande" data-bind="plan" placeholder="Por ejemplo: cada mes visitaremos a…, invitaremos a…, acompañaremos a los misioneros…">' + esc(d.plan) + '</textarea></label></section>';
+  h += pmEditorNumeros(d);
   h += '<section class="sec"><h3>Personas con las que queremos trabajar</h3><p class="ayuda">El nombre de cada persona o familia y, si quieren, cómo la van a ayudar.</p>' +
     d.personas.map(function (p, i) {
       return '<div class="item-edit"><div class="dos"><label class="campo"><span>Nombre</span><input type="text" id="p-n-' + i + '" data-bind="personas.' + i + '.nombre" value="' + esc(p.nombre) + '"></label>' +
@@ -1756,13 +1767,109 @@ function vPlanCompleto() {
   var c = pmCuenta(), b = S.barrio || {};
   var h = '<div class="stack">' + pmSubnav('pm-plan') + '<article class="doc stack"><header class="stack-s"><div class="eyebrow">Barrio Jordan Willows 10 · Estaca Lehi Utah Jordan Willows</div><h1>Consejo de Barrio · Plan Misional 2027</h1><p class="muted">' + c.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte.</p>' +
     (b.proposito ? '<p class="proposito">' + esc(b.proposito) + '</p>' : '') + '</header>';
-  if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2><div class="metas">' + pmMetas().map(function (m) { return '<div class="cifra"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '</span></div>'; }).join('') + '</div></section>';
+  if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2>' + pmTilesMetas() + '</section>';
   h += '<section class="stack-s"><h2>Plan del Área de Utah</h2><p><b>' + esc(AREA.vision) + '</b></p><p class="small muted">Enfoques: ' + AREA.enfoques.map(function (e) { return esc(e[0]); }).join(' · ') + '. Indicadores clave: ' + AREA.indicadores.map(function (x) { return esc(x[0]); }).join(' · ') + '.</p></section>';
   PM_ORGS.forEach(function (o, i) {
     h += '<section class="doc-org stack-s" style="--c:' + orgDe(o.id).c + '"><div class="row between"><h2>' + esc(o.n) + '</h2>' + estadoCorto(o.id) + '</div>' +
       (o.lideres.length ? '<p class="small muted">' + o.lideres.map(function (l) { return esc(l[0]) + ': ' + esc(l[1]); }).join(' · ') + '</p>' : '') + pmContenido(pmData(o.id), true, o.id) + '</section>';
   });
   return h + '</article>' + (pmListo() ? '<section class="panel">' + bloquePlanListo() + '</section>' : '') + '<div class="row"><button data-acc="pm-copiar-plan">Copiar el plan como texto</button></div></div>';
+}
+
+/* Números de cada organización para las metas del barrio: el barrio los suma solo */
+function pmSinAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function pmClave(m) { return pmSinAcento(m.t).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'meta'; }
+function pmNum(v) { if (v === '' || v == null) return null; var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; }
+function pmNumeros(d) { return d && d.numeros && typeof d.numeros === 'object' && !Array.isArray(d.numeros) ? d.numeros : {}; }
+function pmSumas() {
+  return pmMetas().map(function (m) {
+    var k = pmClave(m), s = 0, c = 0;
+    PM_ORGS.forEach(function (o) { var v = pmNum(pmNumeros(S.orgs[o.id])[k]); if (v !== null) { s += v; c++; } });
+    return { m: m, k: k, suma: Math.round(s * 100) / 100, con: c };
+  });
+}
+function pmTilesMetas() {
+  return '<div class="metas">' + pmSumas().map(function (x) {
+    return '<div class="cifra"><b>' + x.suma + '</b><span>' + esc(x.m.t) + '</span><small class="ref">Meta propuesta: ' + esc(x.m.n) + ' · ' + x.con + ' de ' + PM_ORGS.length + ' organizaciones</small></div>';
+  }).join('') + '</div><p class="small muted">Los números grandes se suman solos con lo que pone cada organización en su parte.</p>';
+}
+function pmNumerosHtml(d) {
+  var n = pmNumeros(d), L = pmMetas().filter(function (m) { return pmNum(n[pmClave(m)]) !== null; });
+  if (!L.length) return '';
+  return '<div class="bloque"><div class="eyebrow">Números para las metas del barrio</div><div class="orgs-avance">' + L.map(function (m) { return '<span class="orgchip"><b>' + pmNum(n[pmClave(m)]) + '</b> ' + esc(m.t) + '</span>'; }).join('') + '</div></div>';
+}
+function pmEditorNumeros(d) {
+  if (!pmMetas().length) return '';
+  var n = pmNumeros(d);
+  return '<section class="sec"><h3>Nuestros números para las metas del barrio 2027</h3><p class="ayuda">Cuántos se propone lograr nuestra organización en cada meta. El barrio suma lo de todas las organizaciones. Dejen vacío lo que no les toca.</p><div class="nums">' +
+    pmMetas().map(function (m) { var k = pmClave(m), v = n[k] != null ? n[k] : ''; return '<label class="campo"><span>' + esc(m.t) + '</span><input type="number" inputmode="numeric" min="0" step="1" data-bind="numeros.' + k + '" value="' + esc(v) + '" placeholder="0"></label>'; }).join('') +
+    '</div></section>';
+}
+
+/* Encontrar números que ya escribieron en el texto de su plan (sugerencias que revisa Yeison) */
+var PM_PAL_NUM = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100 };
+var PM_VACIAS = ['para', 'por', 'cada', 'organizacion', 'barrio', 'reunion', 'con', 'año', 'mes', 'meses'];
+function pmRaiz(m) { var w = pmSinAcento(m.t).split(/[^a-z0-9]+/).filter(function (x) { return x.length >= 4 && PM_VACIAS.indexOf(x) < 0 && !/^\d+$/.test(x); }); return w.length ? w[0].slice(0, 5) : ''; }
+function pmValorPal(w) { if (/^\d{1,4}$/.test(w)) { var n = +w; return n >= 1900 ? null : n; } return PM_PAL_NUM.hasOwnProperty(w) ? PM_PAL_NUM[w] : null; }
+function pmBuscarNumero(d, m) {
+  var raiz = pmRaiz(m); if (!raiz) return null;
+  var textos = [d.meta, d.plan].concat((d.acciones || []).map(function (a) { return a.t; }));
+  for (var i = 0; i < textos.length; i++) {
+    var frases = String(textos[i] || '').split(/[.\n;]+/);
+    for (var f = 0; f < frases.length; f++) {
+      var fr = frases[f], w = pmSinAcento(fr).split(/[^a-z0-9ñ]+/).filter(Boolean);
+      for (var j = 0; j < w.length; j++) {
+        if (w[j].indexOf(raiz) !== 0) continue;
+        var antes = [], despues = null;
+        for (var b = Math.max(0, j - 4); b < j; b++) { var v = pmValorPal(w[b]); if (v !== null) antes.push(v); }
+        for (var a = j + 1; a <= Math.min(w.length - 1, j + 4) && despues === null; a++) despues = pmValorPal(w[a]);
+        var n = antes.length ? Math.max.apply(null, antes) : despues;
+        if (n !== null) return { n: n, frase: fr.trim().slice(0, 160) };
+      }
+    }
+  }
+  return null;
+}
+function pmSugerencias() {
+  var L = [];
+  PM_ORGS.forEach(function (o) {
+    var d = pmData(o.id), n = pmNumeros(d);
+    pmMetas().forEach(function (m) { var k = pmClave(m); if (pmNum(n[k]) !== null) return; var s = pmBuscarNumero(d, m); if (s) L.push({ org: o.id, on: o.n, k: k, t: m.t, n: s.n, frase: s.frase }); });
+  });
+  return L;
+}
+function pmPanelSugerencias() {
+  if (!S.dueño || !S.db || !pmMetas().length) return '';
+  var L = pmSugerencias();
+  var h = '<details class="panel" data-k="pm-sugerencias"><summary><b>Pasar a las casillas los números que ya escribieron</b> <span class="small muted">(solo administrador)</span></summary><div class="stack-s" style="margin-top:10px">';
+  if (!L.length) return h + '<p class="small muted">No encontré números escritos que falten en las casillas de las organizaciones.</p></div></details>';
+  h += '<p class="small muted">Encontré estos números en lo que escribió cada organización. Revisen cada uno, corrijan el número si hace falta y quiten la marca de lo que no corresponda. Solo se llenan casillas vacías; no se cambia ni se borra nada de lo que escribieron.</p><div class="sug-lista">';
+  L.forEach(function (s, i) {
+    h += '<div class="sug"><label class="sug-ok"><input type="checkbox" checked data-sug="' + i + '"><b>' + esc(s.on) + '</b> · ' + esc(s.t) + '</label>' +
+      '<input type="number" min="0" step="1" class="sug-n" data-sugn="' + i + '" value="' + s.n + '" aria-label="Número"><p class="small muted">«' + esc(s.frase) + '»</p></div>';
+  });
+  return h + '</div><div><button class="primario" data-acc="pm-aplicar-sugerencias">Pasar a las casillas</button></div></div></details>';
+}
+function pmAplicarSugerencias() {
+  var L = pmSugerencias(), porOrg = {};
+  L.forEach(function (s, i) {
+    var cb = $('[data-sug="' + i + '"]'), ni = $('[data-sugn="' + i + '"]');
+    if (!cb || !cb.checked) return;
+    var v = pmNum(ni ? ni.value : s.n); if (v === null) return;
+    (porOrg[s.org] = porOrg[s.org] || {})[s.k] = v;
+  });
+  var ids = Object.keys(porOrg);
+  if (!ids.length) { toast('No hay números marcados para pasar.'); return; }
+  var hechos = 0;
+  ids.reduce(function (p, id) {
+    return p.then(function () {
+      var d = pmData(id), n = clon(pmNumeros(d));
+      Object.keys(porOrg[id]).forEach(function (k) { if (pmNum(n[k]) === null) n[k] = porOrg[id][k]; });
+      d.numeros = n;
+      return Promise.resolve(S.db.doc('orgs/' + id).set(d)).then(function () { hechos++; });
+    });
+  }, Promise.resolve()).then(function () { toast('Listo: números pasados en ' + hechos + (hechos === 1 ? ' organización' : ' organizaciones')); renderSuave(); },
+    function () { toast('No se pudo terminar. Van ' + hechos + '. Revisa tu conexión e intenta de nuevo.'); renderSuave(); });
 }
 
 /* Plan listo: resumen con solo los números de 2027 para enviar a la estaca (sin nombres ni detalles) */
@@ -1776,9 +1883,9 @@ function pmResumen() {
     var nact = actsDeOrg(o.id).filter(function (a) { return a.fecha && dDe(a.fecha).getFullYear() === AÑO; }).length;
     d.acciones.forEach(function (a) { if (a.indicador && porInd.hasOwnProperty(a.indicador)) porInd[a.indicador]++; });
     totAcc += na; totAct += nact;
-    return { n: o.n, acc: na, act: nact, e: PM_ESTADOS[c.e[i]] };
+    return { n: o.n, acc: na, act: nact, e: PM_ESTADOS[c.e[i]], nums: pmMetas().map(function (m) { return pmNum(pmNumeros(d)[pmClave(m)]); }) };
   });
-  return { metas: pmMetas(), orgs: orgs, ind: AREA.indicadores.map(function (x) { return { t: x[0], n: porInd[x[0]] }; }), totAcc: totAcc, totAct: totAct, listos: c.listos };
+  return { metas: pmMetas(), sumas: pmSumas(), orgs: orgs, ind: AREA.indicadores.map(function (x) { return { t: x[0], n: porInd[x[0]] }; }), totAcc: totAcc, totAct: totAct, listos: c.listos };
 }
 function filaPlanListo(cols) {
   var c = pmCuenta();
@@ -1796,9 +1903,9 @@ function pmLienzoResumen() {
   var cv = document.createElement('canvas'), x = cv.getContext('2d');
   function lineas(t, ancho, font) { x.font = font; var pal = String(t).split(/\s+/), L = [], l = ''; pal.forEach(function (p) { var k = l ? l + ' ' + p : p; if (x.measureText(k).width > ancho && l) { L.push(l); l = p; } else l = k; }); if (l) L.push(l); return L; }
   var metas = R.metas, colsM = 3, anchoM = (W0 - 2 * M - (colsM - 1) * 20) / colsM;
-  var altoTile = 0; metas.forEach(function (m) { altoTile = Math.max(altoTile, 66 + 30 * lineas(trL(m.t), anchoM - 36, '24px ' + F).length + 22); });
+  var altoTile = 0; metas.forEach(function (m) { altoTile = Math.max(altoTile, 66 + 30 * lineas(trL(m.t), anchoM - 36, '24px ' + F).length + 56); });
   var filasM = Math.ceil(metas.length / colsM);
-  var H = 250 + (metas.length ? 70 + filasM * (altoTile + 20) : 70) + 70 + R.ind.length * 58 + 90 + 56 + R.orgs.length * 54 + 140;
+  var H = 250 + (metas.length ? 70 + filasM * (altoTile + 20) : 70) + 70 + R.ind.length * 58 + 90 + 56 + R.orgs.length * 54 + 175;
   cv.width = W0; cv.height = H;
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, W0, H);
   x.fillStyle = AZUL; x.fillRect(0, 0, W0, 200);
@@ -1812,8 +1919,9 @@ function pmLienzoResumen() {
   metas.forEach(function (m, i) {
     var cx = M + (i % colsM) * (anchoM + 20), cy = y + Math.floor(i / colsM) * (altoTile + 20);
     x.fillStyle = SUAVE; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, anchoM, altoTile, 16); else x.rect(cx, cy, anchoM, altoTile); x.fill();
-    x.fillStyle = AZUL; x.font = '700 50px ' + F; x.fillText(String(m.n), cx + 18, cy + 62);
+    x.fillStyle = AZUL; x.font = '700 50px ' + F; x.fillText(String(R.sumas[i].suma), cx + 18, cy + 62);
     x.fillStyle = TINTA; lineas(trL(m.t), anchoM - 36, '24px ' + F).forEach(function (l, k) { x.font = '24px ' + F; x.fillText(l, cx + 18, cy + 98 + k * 30); });
+    x.fillStyle = GRIS; x.font = '20px ' + F; x.fillText((en ? 'Proposed goal: ' : 'Meta propuesta: ') + m.n, cx + 18, cy + altoTile - 20);
   });
   if (metas.length) y += filasM * (altoTile + 20);
   y += 50; titulo(en ? 'Actions by key indicator' : 'Acciones por indicador clave'); y += 16;
@@ -1825,21 +1933,26 @@ function pmLienzoResumen() {
     y += 58;
   });
   y += 40; titulo(en ? 'By organization' : 'Por organización'); y += 14;
-  var c1 = W0 - M - 330, c2 = W0 - M - 170, c3 = W0 - M;
-  x.fillStyle = GRIS; x.font = '600 22px ' + F; x.fillText(en ? 'Organization' : 'Organización', M, y + 20); x.textAlign = 'right'; x.fillText(en ? 'Actions' : 'Acciones', c1 + 60, y + 20); x.fillText(en ? '2027 activities' : 'Actividades 2027', c3, y + 20); x.textAlign = 'left';
+  var cols = metas.map(function (m) { var p = trL(m.t).split(/\s+/)[0]; return p.charAt(0).toUpperCase() + p.slice(1); }).concat([en ? 'Actions' : 'Acciones']);
+  var anchoCol = Math.min(150, (W0 - 2 * M - 300) / cols.length), xCol = function (k) { return W0 - M - (cols.length - 1 - k) * anchoCol; };
+  x.fillStyle = GRIS; x.font = '600 21px ' + F; x.fillText(en ? 'Organization' : 'Organización', M, y + 20);
+  x.textAlign = 'right'; cols.forEach(function (t, k) { x.fillText(lineas(t, anchoCol - 10, '600 21px ' + F)[0], xCol(k), y + 20); }); x.textAlign = 'left';
   y += 40;
+  var tot = cols.map(function () { return 0; });
   R.orgs.forEach(function (o, k) {
     if (k % 2 === 0) { x.fillStyle = '#f6f8fa'; x.fillRect(M - 12, y - 4, W0 - 2 * M + 24, 54); }
-    x.fillStyle = TINTA; x.font = '600 25px ' + F; x.fillText(trL(o.n), M, y + 32);
-    x.font = '700 27px ' + F; x.textAlign = 'right'; x.fillText(String(o.acc), c1 + 60, y + 32); x.fillText(String(o.act), c3, y + 32); x.textAlign = 'left';
-    y += 54;
+    x.fillStyle = TINTA; x.font = '600 25px ' + F; x.fillText(lineas(trL(o.n), W0 - 2 * M - cols.length * anchoCol - 10, '600 25px ' + F)[0], M, y + 32);
+    x.font = '700 27px ' + F; x.textAlign = 'right';
+    o.nums.concat([o.acc]).forEach(function (v, j) { if (v !== null) tot[j] += v; x.fillStyle = v === null ? '#b0b8bf' : TINTA; x.fillText(v === null ? '–' : String(v), xCol(j), y + 32); });
+    x.textAlign = 'left'; y += 54;
   });
   x.strokeStyle = TINTA; x.lineWidth = 2; x.beginPath(); x.moveTo(M - 12, y + 2); x.lineTo(W0 - M + 12, y + 2); x.stroke();
-  x.fillStyle = TINTA; x.font = '700 27px ' + F; x.fillText('Total', M, y + 40); x.textAlign = 'right'; x.fillText(String(R.totAcc), c1 + 60, y + 40); x.fillText(String(R.totAct), c3, y + 40); x.textAlign = 'left';
+  x.fillStyle = TINTA; x.font = '700 27px ' + F; x.fillText('Total', M, y + 40); x.textAlign = 'right'; tot.forEach(function (v, j) { x.fillText(String(Math.round(v * 100) / 100), xCol(j), y + 40); }); x.textAlign = 'left';
   y += 90;
   x.fillStyle = GRIS; x.font = '22px ' + F;
   var hoy = fechaLarga(hoyIso());
-  x.fillText((en ? R.listos + ' of ' + PM_ORGS.length + ' organizations turned in their part · Made on ' + tr1(hoy) : R.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte · Hecho el ' + hoy), M, y);
+  x.fillText((en ? R.listos + ' of ' + PM_ORGS.length + ' organizations turned in their part · ' + R.totAct + ' activities on the 2027 calendar' : R.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte · ' + R.totAct + ' actividades en el calendario 2027'), M, y);
+  x.fillText(en ? 'Made on ' + tr1(hoy) : 'Hecho el ' + hoy, M, y + 32);
   return cv;
 }
 function pmBajar(blob, nombre) {
@@ -1876,6 +1989,7 @@ function pmMensajeWA() {
   var o = PM_ORG[W.id], d = W.data;
   var t = 'Plan Misional 2027 · ' + o.n + '\n\n';
   if (d.meta) t += 'Meta: ' + d.meta + '\n\n';
+  var nn = pmNumeros(d); pmMetas().forEach(function (m) { var v = pmNum(nn[pmClave(m)]); if (v !== null) t += v + ' ' + m.t + '\n'; }); if (Object.keys(nn).length) t += '\n';
   if (d.plan) t += d.plan + '\n\n';
   if (d.personas.length) t += 'Personas: ' + d.personas.map(function (p) { return p.nombre; }).join(', ') + '\n\n';
   if (d.acciones.length) t += 'Acciones:\n' + d.acciones.map(function (a, i) { return (i + 1) + '. ' + a.t; }).join('\n') + '\n\n';
@@ -1885,11 +1999,12 @@ function pmEnlaceWA() { return 'https://wa.me/?text=' + encodeURIComponent(pmMen
 function pmTextoPlan() {
   var c = pmCuenta(), t = 'Consejo de Barrio · Plan Misional 2027 · Barrio Jordan Willows 10\n';
   if (S.barrio && S.barrio.proposito) t += S.barrio.proposito + '\n';
-  if (pmMetas().length) t += '\nMetas del barrio: ' + pmMetas().map(function (m) { return m.n + ' ' + m.t; }).join('; ') + '\n';
+  if (pmMetas().length) t += '\nMetas del barrio (suma de las organizaciones): ' + pmSumas().map(function (x) { return x.suma + ' ' + x.m.t; }).join('; ') + '\n';
   PM_ORGS.forEach(function (o, i) {
     var d = pmData(o.id);
     t += '\n— ' + o.n + ' (' + PM_ESTADOS[c.e[i]] + ')\n';
     if (d.meta) t += 'Meta: ' + d.meta + '\n';
+    pmMetas().forEach(function (m) { var v = pmNum(pmNumeros(d)[pmClave(m)]); if (v !== null) t += v + ' ' + m.t + '\n'; });
     if (d.plan) t += d.plan + '\n';
     d.acciones.forEach(function (a, k) { t += (k + 1) + '. ' + a.t + (a.resp ? ' (' + a.resp + ')' : '') + '\n'; });
   });
@@ -1901,6 +2016,7 @@ function pmLimpiar(d) {
   var x = clon(d);
   x.personas = (x.personas || []).filter(function (p) { return p && String(p.nombre || '').trim(); });
   x.acciones = (x.acciones || []).filter(function (a) { return a && String(a.t || '').trim(); });
+  var nu = {}; Object.keys(pmNumeros(x)).forEach(function (k) { var v = pmNum(x.numeros[k]); if (v !== null) nu[k] = v; }); x.numeros = nu;
   x.actualizado = new Date().toISOString();
   return x;
 }
@@ -1936,6 +2052,7 @@ function pmAccion(acc, t) {
   else if (acc === 'pm-quitar') { W.data[t.getAttribute('data-lista')].splice(+t.getAttribute('data-i'), 1); W.sucio = true; render(); window.scrollTo(0, y); }
   else if (acc === 'pm-revisar') { var oid = t.getAttribute('data-org'), d = pmData(oid); d.estado = 'revisado'; d.actualizado = new Date().toISOString(); pmGuardarOrg(oid, d, 'Marcado como revisado'); }
   else if (acc === 'pm-copiar-plan') copiar(pmTextoPlan(), 'Plan copiado');
+  else if (acc === 'pm-aplicar-sugerencias') pmAplicarSugerencias();
   else if (acc === 'pm-resumen-img') pmDescargarResumen('img');
   else if (acc === 'pm-resumen-pdf') pmDescargarResumen('pdf');
   else if (acc === 'pm-importar') {
@@ -2158,6 +2275,13 @@ if (window.claude && window.claude.use) Promise.resolve(window.claude.use('sampl
 /* ---------- Idioma: español / English ---------- */
 var IDIOMA = lsGet('jw10-idioma', 'es') === 'en' ? 'en' : 'es';
 var EN = {
+  'Nuestros números para las metas del barrio 2027': 'Our numbers for the 2027 ward goals', 'Números para las metas del barrio': 'Numbers for the ward goals',
+  'Cuántos se propone lograr nuestra organización en cada meta. El barrio suma lo de todas las organizaciones. Dejen vacío lo que no les toca.': 'How many our organization plans to reach for each goal. The ward adds up every organization. Leave blank what does not apply to you.',
+  'Los números grandes se suman solos con lo que pone cada organización en su parte.': 'The big numbers add up by themselves from what each organization enters in its part.',
+  'Pasar a las casillas los números que ya escribieron': 'Move the numbers they already wrote into the boxes', '(solo administrador)': '(administrator only)', 'Pasar a las casillas': 'Move into the boxes',
+  'No encontré números escritos que falten en las casillas de las organizaciones.': 'I found no written numbers missing from the organizations’ boxes.',
+  'Encontré estos números en lo que escribió cada organización. Revisen cada uno, corrijan el número si hace falta y quiten la marca de lo que no corresponda. Solo se llenan casillas vacías; no se cambia ni se borra nada de lo que escribieron.': 'I found these numbers in what each organization wrote. Check each one, fix the number if needed and uncheck what does not apply. Only empty boxes are filled; nothing they wrote is changed or deleted.',
+  'No hay números marcados para pasar.': 'There are no checked numbers to move.', 'Número': 'Number',
   'Plan listo': 'Plan ready', 'Descargar imagen': 'Download image', 'Descargar PDF': 'Download PDF', 'Imagen descargada': 'Image downloaded', 'PDF descargado': 'PDF downloaded',
   'No se pudo crear la imagen.': 'The image could not be created.', 'El resumen estará listo cuando todas las organizaciones entreguen su parte.': 'The summary will be ready when every organization turns in its part.',
   'Las 8 organizaciones entregaron su parte. Descarguen el resumen con los números de 2027 para enviarlo a la estaca. No lleva nombres ni detalles.': 'All 8 organizations turned in their part. Download the summary with the 2027 numbers to send it to the stake. It has no names or details.',
@@ -2447,6 +2571,9 @@ function enFechas(t) {
   return t;
 }
 var REGLAS = [
+  [/^Meta propuesta: (.+) · (\d+) de (\d+) organizaciones$/, 'Proposed goal: $1 · $2 of $3 organizations'],
+  [/^Listo: números pasados en (\d+) (organización|organizaciones)$/, function (m, n) { return 'Done: numbers moved for ' + n + (n === '1' ? ' organization' : ' organizations'); }],
+  [/^No se pudo terminar\. Van (\d+)\. Revisa tu conexión e intenta de nuevo\.$/, 'Could not finish. $1 done. Check your connection and try again.'],
   [/^Plan listo: aparecerá aquí cuando las (\d+) organizaciones entreguen su parte\. Van (\d+) de (\d+)\.$/, 'Plan ready: it will show here when all $1 organizations turn in their part. $2 of $3 so far.'],
   [/^(\d+) de (\d+)$/, '$1 of $2'], [/^(\d+) de (\d+) organizaciones entregaron su parte\.$/, '$1 of $2 organizations turned in their part.'], [/^entregaron su parte\.$/, 'turned in their part.'],
   [/^1 evento$/, '1 event'], [/^(\d+) even\.$/, '$1 events'], [/^\+(\d+) más$/, '+$1 more'], [/^Faltan (\d+) días$/, '$1 days left'], [/^Es mañana$/, 'It is tomorrow'], [/^Es hoy$/, 'It is today'],
