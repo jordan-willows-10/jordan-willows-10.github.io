@@ -208,6 +208,13 @@ dl.datos dd { margin: 0; white-space: pre-wrap; min-width: 0; overflow-wrap: any
 .tabla th, .tabla td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tabla th { font-size: .88rem; color: var(--muted); font-weight: 700; }
 .tabla .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla tfoot td { border-bottom: 0; padding-top: 12px; }
+.plan-listo { background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.plan-listo .pl-t { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; color: var(--ok); }
+.plan-listo .pl-check { width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: var(--bg); display: grid; place-items: center; font-size: .95rem; font-weight: 700; flex: none; }
+.plan-listo p { margin: 0; }
+.plan-listo .row { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 520px) { .tabla table { font-size: .9rem; } .tabla th, .tabla td { padding: 7px 4px; } .tabla .pill { font-size: .74rem; white-space: normal; } .plan-listo .row .btn { flex: 1 1 140px; justify-content: center; } }
 ol.pasos, ul.lista { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; word-break: break-all; background: var(--soft); padding: 8px; border-radius: 8px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: .93rem; z-index: 20; max-width: calc(100% - 32px); }
@@ -1642,7 +1649,7 @@ function vInicio() {
   h += '<section class="panel stack-s"><h2>Cómo va cada organización</h2><p class="small muted">Toquen una organización para ver todo lo que llenó.</p><div class="tabla"><table><thead><tr><th>Organización</th><th>Estado del plan</th><th class="num-col">Actividades</th></tr></thead><tbody>' +
     PM_ORGS.map(function (o, i) { var n = actsDeOrg(o.id).length; return '<tr class="ob-' + planObispo(o.id).e + '"><td><a href="#pm-' + o.id + '">' + esc(o.n) + '</a></td><td>' + estadoCorto(o.id) + '</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
     ORGS.filter(function (o) { return !PM_ORG[o.id]; }).map(function (o) { var n = actsDeOrg(o.id).length; return '<tr><td>' + esc(o.n) + '</td><td class="muted small">No aplica</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
-    '</tbody></table></div></section></div>';
+    '</tbody><tfoot>' + filaPlanListo(3) + '</tfoot></table></div></section></div>';
   return h;
 }
 
@@ -1653,6 +1660,7 @@ function vPlanMisional() {
     '<div class="stack-s"><div class="eyebrow">Consejo de Barrio</div><h1>Plan Misional del Barrio 2027</h1>' +
     (b.proposito ? '<p class="proposito">' + esc(b.proposito) + '</p>' : '') + '</div>' + pmAviso() + avisoAcceso();
   if (pmMetas().length) h += '<section class="stack-s"><h2>Metas del barrio 2027</h2><div class="metas">' + pmMetas().map(function (m) { return '<div class="cifra"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '</span></div>'; }).join('') + '</div>' + (b.metasNota ? '<p class="small muted">' + esc(b.metasNota) + '</p>' : '') + '</section>';
+  if (pmListo()) h += '<section class="panel">' + bloquePlanListo() + '</section>';
   if (esEditor() && S.db) h += pmEditorMetas();
   h += '<section class="stack-s"><h2>¿A qué organización perteneces?</h2><p class="muted">Elige tu organización para llenar su parte. <b class="tnum">' + c.listos + ' de ' + PM_ORGS.length + '</b> ya la entregaron.</p><div class="org-cards">' +
     PM_ORGS.map(function (o, i) {
@@ -1754,7 +1762,113 @@ function vPlanCompleto() {
     h += '<section class="doc-org stack-s" style="--c:' + orgDe(o.id).c + '"><div class="row between"><h2>' + esc(o.n) + '</h2>' + estadoCorto(o.id) + '</div>' +
       (o.lideres.length ? '<p class="small muted">' + o.lideres.map(function (l) { return esc(l[0]) + ': ' + esc(l[1]); }).join(' · ') + '</p>' : '') + pmContenido(pmData(o.id), true, o.id) + '</section>';
   });
-  return h + '</article><div class="row"><button data-acc="pm-copiar-plan">Copiar el plan como texto</button></div></div>';
+  return h + '</article>' + (pmListo() ? '<section class="panel">' + bloquePlanListo() + '</section>' : '') + '<div class="row"><button data-acc="pm-copiar-plan">Copiar el plan como texto</button></div></div>';
+}
+
+/* Plan listo: resumen con solo los números de 2027 para enviar a la estaca (sin nombres ni detalles) */
+function pmListo() { return pmCuenta().listos === PM_ORGS.length; }
+function trL(s) { return IDIOMA === 'en' ? tr1(s) : s; }
+function pmResumen() {
+  var c = pmCuenta(), porInd = {}, totAcc = 0, totAct = 0;
+  AREA.indicadores.forEach(function (x) { porInd[x[0]] = 0; });
+  var orgs = PM_ORGS.map(function (o, i) {
+    var d = pmData(o.id), na = d.acciones.length;
+    var nact = actsDeOrg(o.id).filter(function (a) { return a.fecha && dDe(a.fecha).getFullYear() === AÑO; }).length;
+    d.acciones.forEach(function (a) { if (a.indicador && porInd.hasOwnProperty(a.indicador)) porInd[a.indicador]++; });
+    totAcc += na; totAct += nact;
+    return { n: o.n, acc: na, act: nact, e: PM_ESTADOS[c.e[i]] };
+  });
+  return { metas: pmMetas(), orgs: orgs, ind: AREA.indicadores.map(function (x) { return { t: x[0], n: porInd[x[0]] }; }), totAcc: totAcc, totAct: totAct, listos: c.listos };
+}
+function filaPlanListo(cols) {
+  var c = pmCuenta();
+  if (pmListo()) return '<tr class="fila-listo"><td colspan="' + cols + '">' + bloquePlanListo() + '</td></tr>';
+  return '<tr class="fila-espera"><td colspan="' + cols + '" class="small muted">Plan listo: aparecerá aquí cuando las ' + PM_ORGS.length + ' organizaciones entreguen su parte. Van ' + c.listos + ' de ' + PM_ORGS.length + '.</td></tr>';
+}
+function bloquePlanListo() {
+  return '<div class="plan-listo"><div class="pl-t"><span class="pl-check" aria-hidden="true">✓</span><b>Plan listo</b></div>' +
+    '<p class="small muted">Las ' + PM_ORGS.length + ' organizaciones entregaron su parte. Descarguen el resumen con los números de 2027 para enviarlo a la estaca. No lleva nombres ni detalles.</p>' +
+    '<div class="row"><button type="button" class="btn chico primario" data-acc="pm-resumen-img">Descargar imagen</button><button type="button" class="btn chico" data-acc="pm-resumen-pdf">Descargar PDF</button></div></div>';
+}
+function pmLienzoResumen() {
+  var R = pmResumen(), W0 = 1080, M = 64, en = IDIOMA === 'en';
+  var F = 'Helvetica, Arial, sans-serif', AZUL = '#0b6288', TINTA = '#16212b', GRIS = '#5f6a73', LINEA = '#dfe5ea', SUAVE = '#eef5f9';
+  var cv = document.createElement('canvas'), x = cv.getContext('2d');
+  function lineas(t, ancho, font) { x.font = font; var pal = String(t).split(/\s+/), L = [], l = ''; pal.forEach(function (p) { var k = l ? l + ' ' + p : p; if (x.measureText(k).width > ancho && l) { L.push(l); l = p; } else l = k; }); if (l) L.push(l); return L; }
+  var metas = R.metas, colsM = 3, anchoM = (W0 - 2 * M - (colsM - 1) * 20) / colsM;
+  var altoTile = 0; metas.forEach(function (m) { altoTile = Math.max(altoTile, 66 + 30 * lineas(trL(m.t), anchoM - 36, '24px ' + F).length + 22); });
+  var filasM = Math.ceil(metas.length / colsM);
+  var H = 250 + (metas.length ? 70 + filasM * (altoTile + 20) : 70) + 70 + R.ind.length * 58 + 90 + 56 + R.orgs.length * 54 + 140;
+  cv.width = W0; cv.height = H;
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W0, H);
+  x.fillStyle = AZUL; x.fillRect(0, 0, W0, 200);
+  x.fillStyle = '#d6ebf5'; x.font = '600 24px ' + F; x.fillText(en ? 'Jordan Willows 10th Ward · Lehi Utah Jordan Willows Stake' : 'Barrio Jordan Willows 10 · Estaca Lehi Utah Jordan Willows', M, 70);
+  x.fillStyle = '#ffffff'; x.font = '700 52px ' + F; x.fillText(en ? '2027 Mission Plan' : 'Plan Misional 2027', M, 132);
+  x.font = '400 26px ' + F; x.fillStyle = '#e8f3f9'; x.fillText(en ? 'Summary for the stake · numbers to work on in 2027' : 'Resumen para la estaca · números a trabajar en 2027', M, 174);
+  var y = 260;
+  function titulo(t) { x.fillStyle = TINTA; x.font = '700 32px ' + F; x.fillText(t, M, y); y += 26; }
+  titulo(en ? 'Ward goals for 2027' : 'Metas del barrio 2027'); y += 14;
+  if (!metas.length) { x.fillStyle = GRIS; x.font = '24px ' + F; x.fillText(en ? 'The council has not set the ward goals yet.' : 'El consejo todavía no ha fijado las metas del barrio.', M, y + 20); y += 50; }
+  metas.forEach(function (m, i) {
+    var cx = M + (i % colsM) * (anchoM + 20), cy = y + Math.floor(i / colsM) * (altoTile + 20);
+    x.fillStyle = SUAVE; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, anchoM, altoTile, 16); else x.rect(cx, cy, anchoM, altoTile); x.fill();
+    x.fillStyle = AZUL; x.font = '700 50px ' + F; x.fillText(String(m.n), cx + 18, cy + 62);
+    x.fillStyle = TINTA; lineas(trL(m.t), anchoM - 36, '24px ' + F).forEach(function (l, k) { x.font = '24px ' + F; x.fillText(l, cx + 18, cy + 98 + k * 30); });
+  });
+  if (metas.length) y += filasM * (altoTile + 20);
+  y += 50; titulo(en ? 'Actions by key indicator' : 'Acciones por indicador clave'); y += 16;
+  var maxI = Math.max.apply(null, R.ind.map(function (i) { return i.n; }).concat([1]));
+  R.ind.forEach(function (i) {
+    x.fillStyle = TINTA; x.font = '24px ' + F; var t = lineas(trL(i.t), W0 - 2 * M - 260, '24px ' + F)[0]; x.fillText(t, M, y + 26);
+    var bx = W0 - M - 220, bw = 160 * i.n / maxI; x.fillStyle = LINEA; x.fillRect(bx, y + 8, 160, 22); x.fillStyle = AZUL; x.fillRect(bx, y + 8, bw, 22);
+    x.fillStyle = TINTA; x.font = '700 28px ' + F; x.textAlign = 'right'; x.fillText(String(i.n), W0 - M, y + 30); x.textAlign = 'left';
+    y += 58;
+  });
+  y += 40; titulo(en ? 'By organization' : 'Por organización'); y += 14;
+  var c1 = W0 - M - 330, c2 = W0 - M - 170, c3 = W0 - M;
+  x.fillStyle = GRIS; x.font = '600 22px ' + F; x.fillText(en ? 'Organization' : 'Organización', M, y + 20); x.textAlign = 'right'; x.fillText(en ? 'Actions' : 'Acciones', c1 + 60, y + 20); x.fillText(en ? '2027 activities' : 'Actividades 2027', c3, y + 20); x.textAlign = 'left';
+  y += 40;
+  R.orgs.forEach(function (o, k) {
+    if (k % 2 === 0) { x.fillStyle = '#f6f8fa'; x.fillRect(M - 12, y - 4, W0 - 2 * M + 24, 54); }
+    x.fillStyle = TINTA; x.font = '600 25px ' + F; x.fillText(trL(o.n), M, y + 32);
+    x.font = '700 27px ' + F; x.textAlign = 'right'; x.fillText(String(o.acc), c1 + 60, y + 32); x.fillText(String(o.act), c3, y + 32); x.textAlign = 'left';
+    y += 54;
+  });
+  x.strokeStyle = TINTA; x.lineWidth = 2; x.beginPath(); x.moveTo(M - 12, y + 2); x.lineTo(W0 - M + 12, y + 2); x.stroke();
+  x.fillStyle = TINTA; x.font = '700 27px ' + F; x.fillText('Total', M, y + 40); x.textAlign = 'right'; x.fillText(String(R.totAcc), c1 + 60, y + 40); x.fillText(String(R.totAct), c3, y + 40); x.textAlign = 'left';
+  y += 90;
+  x.fillStyle = GRIS; x.font = '22px ' + F;
+  var hoy = fechaLarga(hoyIso());
+  x.fillText((en ? R.listos + ' of ' + PM_ORGS.length + ' organizations turned in their part · Made on ' + tr1(hoy) : R.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte · Hecho el ' + hoy), M, y);
+  return cv;
+}
+function pmBajar(blob, nombre) {
+  var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+}
+function pmPdfDeJpeg(bytes, wPx, hPx) {
+  var pw = 612, ph = 792, mg = 28, esc1 = Math.min((pw - 2 * mg) / wPx, (ph - 2 * mg) / hPx), iw = wPx * esc1, ih = hPx * esc1, ix = (pw - iw) / 2, iy = ph - mg - ih;
+  var partes = [], off = [], largo = 0;
+  function add(s) { var b = typeof s === 'string' ? new TextEncoder().encode(s) : s; partes.push(b); largo += b.length; }
+  var cont = 'q ' + iw.toFixed(2) + ' 0 0 ' + ih.toFixed(2) + ' ' + ix.toFixed(2) + ' ' + iy.toFixed(2) + ' cm /Im0 Do Q';
+  add('%PDF-1.4\n');
+  off[1] = largo; add('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+  off[2] = largo; add('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+  off[3] = largo; add('3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n');
+  off[4] = largo; add('4 0 obj << /Type /XObject /Subtype /Image /Width ' + wPx + ' /Height ' + hPx + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >> stream\n'); add(bytes); add('\nendstream endobj\n');
+  off[5] = largo; add('5 0 obj << /Length ' + cont.length + ' >> stream\n' + cont + '\nendstream endobj\n');
+  var xref = largo, t = 'xref\n0 6\n0000000000 65535 f \n';
+  for (var i = 1; i <= 5; i++) t += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+  add(t + 'trailer << /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(partes, { type: 'application/pdf' });
+}
+function pmDescargarResumen(tipo) {
+  if (!pmListo()) { toast('El resumen estará listo cuando todas las organizaciones entreguen su parte.'); return; }
+  var cv = pmLienzoResumen(), base = 'plan-misional-2027-jw10-resumen-estaca';
+  if (tipo === 'img') { cv.toBlob(function (b) { if (b) { pmBajar(b, base + '.png'); toast('Imagen descargada'); } else toast('No se pudo crear la imagen.'); }, 'image/png'); return; }
+  var url = cv.toDataURL('image/jpeg', 0.92), bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  pmBajar(pmPdfDeJpeg(bytes, cv.width, cv.height), base + '.pdf'); toast('PDF descargado');
 }
 
 /* WhatsApp para quien solo puede ver */
@@ -1822,6 +1936,8 @@ function pmAccion(acc, t) {
   else if (acc === 'pm-quitar') { W.data[t.getAttribute('data-lista')].splice(+t.getAttribute('data-i'), 1); W.sucio = true; render(); window.scrollTo(0, y); }
   else if (acc === 'pm-revisar') { var oid = t.getAttribute('data-org'), d = pmData(oid); d.estado = 'revisado'; d.actualizado = new Date().toISOString(); pmGuardarOrg(oid, d, 'Marcado como revisado'); }
   else if (acc === 'pm-copiar-plan') copiar(pmTextoPlan(), 'Plan copiado');
+  else if (acc === 'pm-resumen-img') pmDescargarResumen('img');
+  else if (acc === 'pm-resumen-pdf') pmDescargarResumen('pdf');
   else if (acc === 'pm-importar') {
     var txt = ($('#pm-importar') || {}).value || '', mm = txt.match(/JW27:([A-Za-z0-9+/=]+)/);
     if (!mm) { toast('No encontré el código JW27 en el mensaje.'); return; }
@@ -2042,6 +2158,9 @@ if (window.claude && window.claude.use) Promise.resolve(window.claude.use('sampl
 /* ---------- Idioma: español / English ---------- */
 var IDIOMA = lsGet('jw10-idioma', 'es') === 'en' ? 'en' : 'es';
 var EN = {
+  'Plan listo': 'Plan ready', 'Descargar imagen': 'Download image', 'Descargar PDF': 'Download PDF', 'Imagen descargada': 'Image downloaded', 'PDF descargado': 'PDF downloaded',
+  'No se pudo crear la imagen.': 'The image could not be created.', 'El resumen estará listo cuando todas las organizaciones entreguen su parte.': 'The summary will be ready when every organization turns in its part.',
+  'Las 8 organizaciones entregaron su parte. Descarguen el resumen con los números de 2027 para enviarlo a la estaca. No lleva nombres ni detalles.': 'All 8 organizations turned in their part. Download the summary with the 2027 numbers to send it to the stake. It has no names or details.',
   'Esta página es solo para el consejo de barrio. Escribe tu nombre y el código que te dio el obispado.': 'This page is only for the ward council. Enter your name and the code the bishopric gave you.',
   'Tu nombre': 'Your name',
   'Código del consejo': 'Council code',
@@ -2328,6 +2447,7 @@ function enFechas(t) {
   return t;
 }
 var REGLAS = [
+  [/^Plan listo: aparecerá aquí cuando las (\d+) organizaciones entreguen su parte\. Van (\d+) de (\d+)\.$/, 'Plan ready: it will show here when all $1 organizations turn in their part. $2 of $3 so far.'],
   [/^(\d+) de (\d+)$/, '$1 of $2'], [/^(\d+) de (\d+) organizaciones entregaron su parte\.$/, '$1 of $2 organizations turned in their part.'], [/^entregaron su parte\.$/, 'turned in their part.'],
   [/^1 evento$/, '1 event'], [/^(\d+) even\.$/, '$1 events'], [/^\+(\d+) más$/, '+$1 more'], [/^Faltan (\d+) días$/, '$1 days left'], [/^Es mañana$/, 'It is tomorrow'], [/^Es hoy$/, 'It is today'],
   [/^La fecha ya pasó; el obispo sigue revisando$/, 'The date has passed; the bishop is still reviewing'], [/^Entrega al obispo · (.+)$/, function (m, f) { return 'Due to the bishop · ' + f; }],
