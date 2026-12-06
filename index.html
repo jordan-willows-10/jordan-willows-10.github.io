@@ -1790,8 +1790,8 @@ function pmSumas() {
 }
 function pmTilesMetas() {
   return '<div class="metas">' + pmSumas().map(function (x) {
-    return '<div class="cifra"><b>' + x.suma + '</b><span>' + esc(x.m.t) + '</span><small class="ref">Meta propuesta: ' + esc(x.m.n) + ' · ' + x.con + ' de ' + PM_ORGS.length + ' organizaciones</small></div>';
-  }).join('') + '</div><p class="small muted">Los números grandes se suman solos con lo que pone cada organización en su parte.</p>';
+    return '<div class="cifra"><b>' + x.suma + '</b><span>' + esc(x.m.t) + '</span><small class="ref">Meta 2026: ' + esc(x.m.n) + ' · ' + x.con + ' de ' + PM_ORGS.length + ' organizaciones</small></div>';
+  }).join('') + '</div><p class="small muted">Los números grandes son de 2027 y se suman solos con lo que pone cada organización. Debajo queda la meta de 2026 para comparar.</p>';
 }
 function pmNumerosHtml(d) {
   var n = pmNumeros(d), L = pmMetas().filter(function (m) { return pmNum(n[pmClave(m)]) !== null; });
@@ -1921,7 +1921,7 @@ function pmLienzoResumen() {
     x.fillStyle = SUAVE; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, anchoM, altoTile, 16); else x.rect(cx, cy, anchoM, altoTile); x.fill();
     x.fillStyle = AZUL; x.font = '700 50px ' + F; x.fillText(String(R.sumas[i].suma), cx + 18, cy + 62);
     x.fillStyle = TINTA; lineas(trL(m.t), anchoM - 36, '24px ' + F).forEach(function (l, k) { x.font = '24px ' + F; x.fillText(l, cx + 18, cy + 98 + k * 30); });
-    x.fillStyle = GRIS; x.font = '20px ' + F; x.fillText((en ? 'Proposed goal: ' : 'Meta propuesta: ') + m.n, cx + 18, cy + altoTile - 20);
+    x.fillStyle = GRIS; x.font = '20px ' + F; x.fillText((en ? '2026 goal: ' : 'Meta 2026: ') + m.n, cx + 18, cy + altoTile - 20);
   });
   if (metas.length) y += filasM * (altoTile + 20);
   y += 50; titulo(en ? 'Actions by key indicator' : 'Acciones por indicador clave'); y += 16;
@@ -2277,7 +2277,7 @@ var IDIOMA = lsGet('jw10-idioma', 'es') === 'en' ? 'en' : 'es';
 var EN = {
   'Nuestros números para las metas del barrio 2027': 'Our numbers for the 2027 ward goals', 'Números para las metas del barrio': 'Numbers for the ward goals',
   'Cuántos se propone lograr nuestra organización en cada meta. El barrio suma lo de todas las organizaciones. Dejen vacío lo que no les toca.': 'How many our organization plans to reach for each goal. The ward adds up every organization. Leave blank what does not apply to you.',
-  'Los números grandes se suman solos con lo que pone cada organización en su parte.': 'The big numbers add up by themselves from what each organization enters in its part.',
+  'Los números grandes son de 2027 y se suman solos con lo que pone cada organización. Debajo queda la meta de 2026 para comparar.': 'The big numbers are for 2027 and add up by themselves from what each organization enters. The 2026 goal stays below for comparison.',
   'Pasar a las casillas los números que ya escribieron': 'Move the numbers they already wrote into the boxes', '(solo administrador)': '(administrator only)', 'Pasar a las casillas': 'Move into the boxes',
   'No encontré números escritos que falten en las casillas de las organizaciones.': 'I found no written numbers missing from the organizations’ boxes.',
   'Encontré estos números en lo que escribió cada organización. Revisen cada uno, corrijan el número si hace falta y quiten la marca de lo que no corresponda. Solo se llenan casillas vacías; no se cambia ni se borra nada de lo que escribieron.': 'I found these numbers in what each organization wrote. Check each one, fix the number if needed and uncheck what does not apply. Only empty boxes are filled; nothing they wrote is changed or deleted.',
@@ -2571,7 +2571,7 @@ function enFechas(t) {
   return t;
 }
 var REGLAS = [
-  [/^Meta propuesta: (.+) · (\d+) de (\d+) organizaciones$/, 'Proposed goal: $1 · $2 of $3 organizations'],
+  [/^Meta 2026: (.+) · (\d+) de (\d+) organizaciones$/, '2026 goal: $1 · $2 of $3 organizations'],
   [/^Listo: números pasados en (\d+) (organización|organizaciones)$/, function (m, n) { return 'Done: numbers moved for ' + n + (n === '1' ? ' organization' : ' organizations'); }],
   [/^No se pudo terminar\. Van (\d+)\. Revisa tu conexión e intenta de nuevo\.$/, 'Could not finish. $1 done. Check your connection and try again.'],
   [/^Plan listo: aparecerá aquí cuando las (\d+) organizaciones entreguen su parte\. Van (\d+) de (\d+)\.$/, 'Plan ready: it will show here when all $1 organizations turn in their part. $2 of $3 so far.'],
