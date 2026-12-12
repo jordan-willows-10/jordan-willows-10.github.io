@@ -536,7 +536,7 @@ body.bloqueado #app, body.bloqueado #tabs, body.modo-respaldo #app { display: no
 
 /* ---------- Datos fijos ---------- */
 var AÑO = 2027;
-var ENTREGA = '2026-12-06';
+var ENTREGA = '2026-12-13'; /* Revisión con el obispado; fecha límite de la estaca: martes 15 de diciembre */
 var PAGINA = 'https://claude.ai/artifact/5AeZZ8uK94WAgh7qBbn99W';
 var MANUAL = 'https://www.churchofjesuschrist.org/study/manual/general-handbook/20-activities?lang=spa';
 var CAL_IGLESIA = 'https://www.churchofjesuschrist.org/calendar?lang=spa';
@@ -830,7 +830,8 @@ function resumenEntrega() {
 function franjaEntrega() {
   var dias = Math.round((dDe(ENTREGA) - dDe(hoyIso())) / 86400000);
   var cuando = dias > 1 ? 'Faltan ' + dias + ' días' : dias === 1 ? 'Es mañana' : dias === 0 ? 'Es hoy' : 'La fecha ya pasó; el obispo sigue revisando';
-  return '<div class="franja"><b>Entrega al obispo · domingo 6 de diciembre de 2026</b><span class="muted small">' + esc(cuando) + '</span></div>';
+  return '<div class="franja"><b>Revisión con el obispado · domingo 13 de diciembre de 2026</b><span class="muted small">' + esc(cuando) + '</span>' +
+    '<span class="small" style="flex-basis:100%">Las organizaciones pueden corregir hasta el sábado 12. Si el obispado lo aprueba el domingo 13, se envía a la estaca ese día. Fecha límite de la estaca: martes 15 de diciembre.</span></div>';
 }
 
 function vCalendario() {
@@ -1540,7 +1541,7 @@ function vGuia() {
     '<li><b>Piensen en las personas.</b> En presidencia, consideren las necesidades espirituales y temporales de los miembros y busquen la guía del Espíritu para decidir qué actividad ayudaría.</li>' +
     '<li><b>Revisen el calendario.</b> Miren primero las fechas de la estaca y del barrio y elijan un día libre. La estaca avisa sus actividades con anticipación para complementar las del barrio.</li>' +
     '<li><b>Llenen la actividad.</b> Propósito, a quién va dirigida, fecha, lugar, responsable, presupuesto y seguridad.</li>' +
-    '<li><b>Envíenla al obispo</b> antes del domingo 6 de diciembre de 2026. El obispo la aprueba o pide cambios aquí mismo.</li>' +
+    '<li><b>Envíenla al obispo</b> a más tardar el sábado 12 de diciembre de 2026. El obispado la revisa el domingo 13 y la aprueba o pide cambios aquí mismo.</li>' +
     '<li><b>Después de aprobada,</b> reserven el edificio en el calendario de la Iglesia y avisen a los padres si participan niños o jóvenes.</li></ol></section>' +
     '<section class="panel stack-s"><h2>Propósitos de una actividad (20.1)</h2><ul class="lista">' + PROPOSITOS.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
     '<p class="small muted">Ejemplos: servicio, obra misional y del templo, autosuficiencia, aire libre, artes culturales, deportes, limpieza de áreas naturales y celebraciones especiales.</p></section>' +
@@ -1655,7 +1656,7 @@ function vInicio() {
   if (esAprobador()) { var po = pendientesObispo(); h += (po.planes + po.acts) ? '<a class="aviso warn ob-llamado" href="#aprobacion"><b>Obispo: tiene ' + po.planes + (po.planes === 1 ? ' plan' : ' planes') + ' y ' + po.acts + (po.acts === 1 ? ' actividad' : ' actividades') + ' por aprobar.</b> <span>Revisar ›</span></a>' : '<div class="aviso ok">Obispo: no hay nada pendiente por aprobar.</div>'; }
   h += '<div class="dos-grande">' +
     '<a class="puerta" href="#plan-misional"><h2>Plan misional 2027</h2><p class="cuenta"><b class="tnum">' + c.listos + ' de ' + PM_ORGS.length + '</b> organizaciones entregaron su parte</p><span class="btn primario">Llenar el plan</span></a>' +
-    '<a class="puerta" href="#calendario"><h2>Calendario de actividades 2027</h2><p class="cuenta"><b class="tnum">' + acts.length + '</b> actividades · <b class="tnum">' + apr + '</b> aprobadas · entrega al obispo el 6 de diciembre</p><span class="btn primario">Agendar actividades</span></a>' +
+    '<a class="puerta" href="#calendario"><h2>Calendario de actividades 2027</h2><p class="cuenta"><b class="tnum">' + acts.length + '</b> actividades · <b class="tnum">' + apr + '</b> aprobadas · revisión con el obispado el 13 de diciembre</p><span class="btn primario">Agendar actividades</span></a>' +
     '</div>';
   h += '<section class="panel stack-s"><h2>Cómo va cada organización</h2><p class="small muted">Toquen una organización para ver todo lo que llenó.</p><div class="tabla"><table><thead><tr><th>Organización</th><th>Estado del plan</th><th class="num-col">Actividades</th></tr></thead><tbody>' +
     PM_ORGS.map(function (o, i) { var n = actsDeOrg(o.id).length; return '<tr class="ob-' + planObispo(o.id).e + '"><td><a href="#pm-' + o.id + '">' + esc(o.n) + '</a></td><td>' + estadoCorto(o.id) + '</td><td class="num-col">' + n + '</td></tr>'; }).join('') +
@@ -2359,7 +2360,9 @@ var EN = {
   'Cargando lo que ha llenado el consejo…': 'Loading what the council has filled in…',
   // Inicio
   'Plan misional 2027': 'Mission plan 2027', 'Llenar el plan': 'Fill in the plan', 'Calendario de actividades 2027': 'Activities calendar 2027', 'Agendar actividades': 'Schedule activities',
-  'organizaciones entregaron su parte': 'organizations turned in their part', 'actividades ·': 'activities ·', 'aprobadas · entrega al obispo el 6 de diciembre': 'approved · due to the bishop December 6',
+  'organizaciones entregaron su parte': 'organizations turned in their part', 'actividades ·': 'activities ·', 'aprobadas · revisión con el obispado el 13 de diciembre': 'approved · bishopric review December 13',
+  'Revisión con el obispado · domingo 13 de diciembre de 2026': 'Bishopric review · Sunday, December 13, 2026',
+  'Las organizaciones pueden corregir hasta el sábado 12. Si el obispado lo aprueba el domingo 13, se envía a la estaca ese día. Fecha límite de la estaca: martes 15 de diciembre.': 'Organizations can make corrections through Saturday the 12th. If the bishopric approves it on Sunday the 13th, it goes to the stake that day. Stake deadline: Tuesday, December 15.',
   'Cómo va cada organización': 'How each organization is doing', 'Toquen una organización para ver todo lo que llenó.': 'Tap an organization to see everything it filled in.',
   'Organización': 'Organization', 'Plan': 'Plan', 'Actividades': 'Activities', 'No aplica': 'Not applicable',
   // Organizaciones
@@ -2475,7 +2478,7 @@ var EN = {
   'En presidencia, consideren las necesidades espirituales y temporales de los miembros y busquen la guía del Espíritu para decidir qué actividad ayudaría.': 'As a presidency, consider the spiritual and temporal needs of members and seek the guidance of the Spirit to decide what activity would help.',
   'Revisen el calendario.': 'Check the calendar.', 'Miren primero las fechas de la estaca y del barrio y elijan un día libre. La estaca avisa sus actividades con anticipación para complementar las del barrio.': 'First look at the stake and ward dates and choose a free day. The stake announces its activities in advance to complement the ward’s.',
   'Llenen la actividad.': 'Fill in the activity.', 'Propósito, a quién va dirigida, fecha, lugar, responsable, presupuesto y seguridad.': 'Purpose, who it is for, date, location, person in charge, budget, and safety.',
-  'Envíenla al obispo': 'Send it to the bishop', 'antes del domingo 6 de diciembre de 2026. El obispo la aprueba o pide cambios aquí mismo.': 'before Sunday, December 6, 2026. The bishop approves it or asks for changes right here.',
+  'Envíenla al obispo': 'Send it to the bishop', 'a más tardar el sábado 12 de diciembre de 2026. El obispado la revisa el domingo 13 y la aprueba o pide cambios aquí mismo.': 'by Saturday, December 12, 2026 at the latest. The bishopric reviews it on Sunday the 13th and approves it or asks for changes right here.',
   'Después de aprobada,': 'After it is approved,', 'reserven el edificio en el calendario de la Iglesia y avisen a los padres si participan niños o jóvenes.': 'reserve the building on the Church calendar and inform parents if children or youth take part.',
   'Propósitos de una actividad (20.1)': 'Purposes of an activity (20.1)', 'Ejemplos: servicio, obra misional y del templo, autosuficiencia, aire libre, artes culturales, deportes, limpieza de áreas naturales y celebraciones especiales.': 'Examples: service, missionary and temple work, self-reliance, outdoors, cultural arts, sports, cleanup of natural areas, and special celebrations.',
   'Lo que hay que cuidar': 'What to watch for', 'Incluir a todos: miembros nuevos, menos activos, jóvenes, solteros, personas con discapacidad y amigos de otras religiones. Tener en cuenta idioma y limitaciones físicas.': 'Include everyone: new and less-active members, youth, single adults, people with disabilities, and friends of other faiths. Consider language and physical limitations.',
