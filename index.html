@@ -1901,61 +1901,87 @@ function bloquePlanListo() {
     '<div class="row"><button type="button" class="btn chico primario" data-acc="pm-resumen-img">Descargar imagen</button><button type="button" class="btn chico" data-acc="pm-resumen-pdf">Descargar PDF</button></div></div>';
 }
 function pmLienzoResumen() {
-  var R = pmResumen(), W0 = 1080, M = 64, en = IDIOMA === 'en';
-  var F = 'Helvetica, Arial, sans-serif', AZUL = '#0b6288', TINTA = '#16212b', GRIS = '#5f6a73', LINEA = '#dfe5ea', SUAVE = '#eef5f9';
+  // Afiche clásico (1 página carta): azul marino y dorado. Se dibuja en puntos de carta (612 de ancho) y se escala a 1080 px.
+  var R = pmResumen(), en = IDIOMA === 'en', S1 = 1080 / 612, PW = 612, MX = 48, cx = PW / 2;
+  var SERIF = 'Georgia, "Times New Roman", serif', SANS = 'Helvetica, Arial, sans-serif';
+  var NAVY = '#17325a', GOLD = '#b8902f', CREAM = '#fbf8f0', INK = '#1c2430', GRIS = '#6b6f76', FILA = '#f3ecdc', VACIO = '#b5ad9a', BORDE = '#e4d8bb';
   var cv = document.createElement('canvas'), x = cv.getContext('2d');
   function lineas(t, ancho, font) { x.font = font; var pal = String(t).split(/\s+/), L = [], l = ''; pal.forEach(function (p) { var k = l ? l + ' ' + p : p; if (x.measureText(k).width > ancho && l) { L.push(l); l = p; } else l = k; }); if (l) L.push(l); return L; }
-  var metas = R.metas, colsM = 3, anchoM = (W0 - 2 * M - (colsM - 1) * 20) / colsM;
-  var altoTile = 0; metas.forEach(function (m) { altoTile = Math.max(altoTile, 66 + 30 * lineas(trL(m.t), anchoM - 36, '24px ' + F).length + 56); });
-  var filasM = Math.ceil(metas.length / colsM);
-  var H = 250 + (metas.length ? 70 + filasM * (altoTile + 20) : 70) + 70 + R.ind.length * 58 + 90 + 56 + R.orgs.length * 54 + 175;
-  cv.width = W0; cv.height = H;
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W0, H);
-  x.fillStyle = AZUL; x.fillRect(0, 0, W0, 200);
-  x.fillStyle = '#d6ebf5'; x.font = '600 24px ' + F; x.fillText(en ? 'Jordan Willows 10th Ward · Lehi Utah Jordan Willows Stake' : 'Barrio Jordan Willows 10 · Estaca Lehi Utah Jordan Willows', M, 70);
-  x.fillStyle = '#ffffff'; x.font = '700 52px ' + F; x.fillText(en ? '2027 Mission Plan' : 'Plan Misional 2027', M, 132);
-  x.font = '400 26px ' + F; x.fillStyle = '#e8f3f9'; x.fillText(en ? 'Summary for the stake · numbers to work on in 2027' : 'Resumen para la estaca · números a trabajar en 2027', M, 174);
-  var y = 260;
-  function titulo(t) { x.fillStyle = TINTA; x.font = '700 32px ' + F; x.fillText(t, M, y); y += 26; }
-  titulo(en ? 'Ward goals for 2027' : 'Metas del barrio 2027'); y += 14;
-  if (!metas.length) { x.fillStyle = GRIS; x.font = '24px ' + F; x.fillText(en ? 'The council has not set the ward goals yet.' : 'El consejo todavía no ha fijado las metas del barrio.', M, y + 20); y += 50; }
+  var metas = R.metas, nM = metas.length, colsM = Math.min(4, Math.max(1, nM)), filasM = nM ? Math.ceil(nM / colsM) : 0;
+  var cw = (PW - 2 * MX - (colsM - 1) * 10) / colsM, ch = 124, RH = 28;
+  var proposito = S.barrio && S.barrio.proposito ? trL(S.barrio.proposito) : '';
+  // alto total (mínimo: hoja carta 612 × 792)
+  var yMetas = 262, topM = yMetas + 14, finM = nM ? topM + filasM * (ch + 12) - 12 : topM + 20;
+  var yTabla = finM + 34, finTabla = yTabla + 14 + RH + R.orgs.length * RH + 34;
+  var PH = Math.max(792, finTabla + 80);
+  cv.width = 1080; cv.height = Math.round(PH * S1);
+  x.scale(S1, S1);
+  function rombo(px, py, r, color) { x.save(); x.translate(px, py); x.rotate(Math.PI / 4); x.fillStyle = color; x.fillRect(-r, -r, 2 * r, 2 * r); x.restore(); }
+  function centro(t, py, font, color) { x.font = font; x.fillStyle = color; x.textAlign = 'center'; x.fillText(t, cx, py); x.textAlign = 'left'; }
+  function espaciado(t, py, font, color, esp) {
+    x.font = font; x.fillStyle = color; var ch1 = t.split(''), w = ch1.reduce(function (s, c) { return s + x.measureText(c).width; }, 0) + esp * (ch1.length - 1), px = cx - w / 2;
+    ch1.forEach(function (c) { x.fillText(c, px, py); px += x.measureText(c).width + esp; }); return w;
+  }
+  function titulo(t, py) {
+    var w = espaciado(t.toUpperCase(), py, '700 9px ' + SANS, NAVY, 1.6);
+    x.strokeStyle = GOLD; x.lineWidth = 0.7; x.beginPath(); x.moveTo(MX, py - 3); x.lineTo(cx - w / 2 - 12, py - 3); x.moveTo(cx + w / 2 + 12, py - 3); x.lineTo(PW - MX, py - 3); x.stroke();
+  }
+  function caja(px, py, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  // fondo y marco doble
+  x.fillStyle = CREAM; x.fillRect(0, 0, PW, PH);
+  x.strokeStyle = GOLD; x.lineWidth = 1.6; x.strokeRect(16, 16, PW - 32, PH - 32);
+  x.strokeStyle = NAVY; x.lineWidth = 0.6; x.strokeRect(22, 22, PW - 44, PH - 44);
+  [[16, 16], [PW - 16, 16], [16, PH - 16], [PW - 16, PH - 16]].forEach(function (p) { rombo(p[0], p[1], 4, GOLD); });
+  // encabezado
+  espaciado((en ? 'Jordan Willows 10th Ward  ·  Lehi Utah Jordan Willows Stake' : 'Barrio Jordan Willows 10  ·  Estaca Lehi Utah Jordan Willows').toUpperCase(), 62, '700 7.6px ' + SANS, GOLD, 1.1);
+  x.strokeStyle = GOLD; x.lineWidth = 0.8; x.beginPath(); x.moveTo(cx - 120, 76); x.lineTo(cx - 10, 76); x.moveTo(cx + 10, 76); x.lineTo(cx + 120, 76); x.stroke(); rombo(cx, 76, 3.2, GOLD);
+  var t1 = en ? 'Mission Plan ' : 'Plan Misional ', t2 = String(AÑO), tam = 44;
+  x.font = '700 ' + tam + 'px ' + SERIF; while (x.measureText(t1 + t2).width > PW - 2 * MX && tam > 28) { tam -= 2; x.font = '700 ' + tam + 'px ' + SERIF; }
+  var a1 = x.measureText(t1).width, x0 = cx - (a1 + x.measureText(t2).width) / 2;
+  x.fillStyle = NAVY; x.fillText(t1, x0, 124); x.fillStyle = GOLD; x.fillText(t2, x0 + a1, 124);
+  centro(en ? 'Summary for the stake  ·  numbers to work on in ' + AÑO : 'Resumen para la estaca  ·  números a trabajar en ' + AÑO, 146, 'italic 13px ' + SERIF, GRIS);
+  x.fillStyle = NAVY; x.fillRect(MX, 162, PW - 2 * MX, 32);
+  centro((en ? '“' : '«') + trL(AREA.vision) + (en ? '”' : '»'), 183, 'italic 13.5px ' + SERIF, '#ffffff');
+  if (proposito) lineas((en ? 'Ward purpose: ' : 'Propósito del barrio: ') + proposito, PW - 2 * MX - 20, '10.5px ' + SERIF).slice(0, 2).forEach(function (l, k) { centro(l, 214 + k * 13, '10.5px ' + SERIF, INK); });
+  // metas
+  titulo(en ? 'Ward goals for ' + AÑO : 'Metas del barrio ' + AÑO, yMetas);
+  if (!nM) centro(en ? 'The council has not set the ward goals yet.' : 'El consejo todavía no ha fijado las metas del barrio.', topM + 16, '11px ' + SERIF, GRIS);
   metas.forEach(function (m, i) {
-    var cx = M + (i % colsM) * (anchoM + 20), cy = y + Math.floor(i / colsM) * (altoTile + 20);
-    x.fillStyle = SUAVE; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, anchoM, altoTile, 16); else x.rect(cx, cy, anchoM, altoTile); x.fill();
-    x.fillStyle = AZUL; x.font = '700 50px ' + F; x.fillText(String(R.sumas[i].suma), cx + 18, cy + 62);
-    x.fillStyle = TINTA; lineas(trL(m.t), anchoM - 36, '24px ' + F).forEach(function (l, k) { x.font = '24px ' + F; x.fillText(l, cx + 18, cy + 98 + k * 30); });
-    x.fillStyle = GRIS; x.font = '20px ' + F; x.fillText((en ? '2026 goal: ' : 'Meta 2026: ') + m.n, cx + 18, cy + altoTile - 20);
+    var px = MX + (i % colsM) * (cw + 10), py = topM + Math.floor(i / colsM) * (ch + 12), mid = px + cw / 2;
+    x.fillStyle = '#ffffff'; caja(px, py, cw, ch, 4); x.fill(); x.strokeStyle = BORDE; x.lineWidth = 0.6; x.stroke();
+    x.fillStyle = GOLD; x.fillRect(px, py, cw, 3);
+    x.textAlign = 'center';
+    x.fillStyle = NAVY; x.font = '700 40px ' + SERIF; x.fillText(String(R.sumas[i].suma), mid, py + 50);
+    x.fillStyle = INK; lineas(trL(m.t), cw - 16, '10px ' + SERIF).slice(0, 3).forEach(function (l, k) { x.font = '10px ' + SERIF; x.fillText(l, mid, py + 70 + k * 12); });
+    x.fillStyle = GRIS; x.font = '7.6px ' + SANS; x.fillText((en ? AÑO - 1 + ' goal: ' : 'Meta ' + (AÑO - 1) + ': ') + m.n, mid, py + ch - 11);
+    x.textAlign = 'left';
   });
-  if (metas.length) y += filasM * (altoTile + 20);
-  y += 50; titulo(en ? 'Actions by key indicator' : 'Acciones por indicador clave'); y += 16;
-  var maxI = Math.max.apply(null, R.ind.map(function (i) { return i.n; }).concat([1]));
-  R.ind.forEach(function (i) {
-    x.fillStyle = TINTA; x.font = '24px ' + F; var t = lineas(trL(i.t), W0 - 2 * M - 260, '24px ' + F)[0]; x.fillText(t, M, y + 26);
-    var bx = W0 - M - 220, bw = 160 * i.n / maxI; x.fillStyle = LINEA; x.fillRect(bx, y + 8, 160, 22); x.fillStyle = AZUL; x.fillRect(bx, y + 8, bw, 22);
-    x.fillStyle = TINTA; x.font = '700 28px ' + F; x.textAlign = 'right'; x.fillText(String(i.n), W0 - M, y + 30); x.textAlign = 'left';
-    y += 58;
-  });
-  y += 40; titulo(en ? 'By organization' : 'Por organización'); y += 14;
+  // tabla por organización
+  titulo(en ? 'By organization' : 'Por organización', yTabla);
   var cols = metas.map(function (m) { var p = trL(m.t).split(/\s+/)[0]; return p.charAt(0).toUpperCase() + p.slice(1); }).concat([en ? 'Actions' : 'Acciones']);
-  var anchoCol = Math.min(150, (W0 - 2 * M - 300) / cols.length), xCol = function (k) { return W0 - M - (cols.length - 1 - k) * anchoCol; };
-  x.fillStyle = GRIS; x.font = '600 21px ' + F; x.fillText(en ? 'Organization' : 'Organización', M, y + 20);
-  x.textAlign = 'right'; cols.forEach(function (t, k) { x.fillText(lineas(t, anchoCol - 10, '600 21px ' + F)[0], xCol(k), y + 20); }); x.textAlign = 'left';
-  y += 40;
-  var tot = cols.map(function () { return 0; });
+  var tx = MX, tw = PW - 2 * MX, colw = Math.min(62, (tw - 190) / cols.length), namew = tw - colw * cols.length, ty = yTabla + 14;
+  function xc(j) { return tx + namew + j * colw + colw / 2; }
+  x.fillStyle = NAVY; x.fillRect(tx, ty, tw, RH);
+  x.fillStyle = '#ffffff'; x.font = '700 8.4px ' + SANS; x.fillText(en ? 'ORGANIZATION' : 'ORGANIZACIÓN', tx + 10, ty + 18);
+  x.textAlign = 'center'; cols.forEach(function (c, j) { x.fillText(lineas(c.toUpperCase(), colw - 4, '700 8.4px ' + SANS)[0], xc(j), ty + 18); }); x.textAlign = 'left';
+  var yy = ty + RH, tot = cols.map(function () { return 0; });
   R.orgs.forEach(function (o, k) {
-    if (k % 2 === 0) { x.fillStyle = '#f6f8fa'; x.fillRect(M - 12, y - 4, W0 - 2 * M + 24, 54); }
-    x.fillStyle = TINTA; x.font = '600 25px ' + F; x.fillText(lineas(trL(o.n), W0 - 2 * M - cols.length * anchoCol - 10, '600 25px ' + F)[0], M, y + 32);
-    x.font = '700 27px ' + F; x.textAlign = 'right';
-    o.nums.concat([o.acc]).forEach(function (v, j) { if (v !== null) tot[j] += v; x.fillStyle = v === null ? '#b0b8bf' : TINTA; x.fillText(v === null ? '–' : String(v), xCol(j), y + 32); });
-    x.textAlign = 'left'; y += 54;
+    if (k % 2 === 0) { x.fillStyle = FILA; x.fillRect(tx, yy, tw, RH); }
+    x.fillStyle = INK; x.fillText(lineas(trL(o.n), namew - 16, '10.5px ' + SERIF)[0], tx + 10, yy + 18.5);
+    x.textAlign = 'center';
+    o.nums.concat([o.acc]).forEach(function (v, j) { if (v !== null) tot[j] += v; x.font = (v === null ? '' : '700 ') + '11px ' + SERIF; x.fillStyle = v === null ? VACIO : INK; x.fillText(v === null ? '–' : String(v), xc(j), yy + 18.5); });
+    x.textAlign = 'left'; yy += RH;
   });
-  x.strokeStyle = TINTA; x.lineWidth = 2; x.beginPath(); x.moveTo(M - 12, y + 2); x.lineTo(W0 - M + 12, y + 2); x.stroke();
-  x.fillStyle = TINTA; x.font = '700 27px ' + F; x.fillText('Total', M, y + 40); x.textAlign = 'right'; tot.forEach(function (v, j) { x.fillText(String(Math.round(v * 100) / 100), xCol(j), y + 40); }); x.textAlign = 'left';
-  y += 90;
-  x.fillStyle = GRIS; x.font = '22px ' + F;
+  x.strokeStyle = GOLD; x.lineWidth = 1.4; x.beginPath(); x.moveTo(tx, yy); x.lineTo(tx + tw, yy); x.stroke();
+  x.fillStyle = NAVY; x.font = '700 11.5px ' + SERIF; x.fillText(en ? 'Ward total' : 'Total del barrio', tx + 10, yy + 18);
+  x.textAlign = 'center'; tot.forEach(function (v, j) { x.fillText(String(Math.round(v * 100) / 100), xc(j), yy + 18); }); x.textAlign = 'left';
+  yy += 26; x.strokeStyle = GOLD; x.lineWidth = 0.5; x.beginPath(); x.moveTo(tx, yy); x.lineTo(tx + tw, yy); x.stroke();
+  // pie
+  x.strokeStyle = GOLD; x.lineWidth = 0.7; x.beginPath(); x.moveTo(cx - 150, PH - 62); x.lineTo(cx + 150, PH - 62); x.stroke();
+  centro(en ? R.listos + ' of ' + PM_ORGS.length + ' organizations turned in their part  ·  ' + R.totAcc + ' actions  ·  ' + R.totAct + ' activities on the ' + AÑO + ' calendar'
+    : R.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte  ·  ' + R.totAcc + ' acciones  ·  ' + R.totAct + ' actividades en el calendario ' + AÑO, PH - 48, '9.6px ' + SERIF, INK);
   var hoy = fechaLarga(hoyIso());
-  x.fillText((en ? R.listos + ' of ' + PM_ORGS.length + ' organizations turned in their part · ' + R.totAct + ' activities on the 2027 calendar' : R.listos + ' de ' + PM_ORGS.length + ' organizaciones entregaron su parte · ' + R.totAct + ' actividades en el calendario 2027'), M, y);
-  x.fillText(en ? 'Made on ' + tr1(hoy) : 'Hecho el ' + hoy, M, y + 32);
+  centro(en ? 'Made on ' + tr1(hoy) : 'Hecho el ' + hoy, PH - 35, 'italic 8.6px ' + SERIF, GRIS);
   return cv;
 }
 function pmBajar(blob, nombre) {
@@ -1963,7 +1989,7 @@ function pmBajar(blob, nombre) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
 }
 function pmPdfDeJpeg(bytes, wPx, hPx) {
-  var pw = 612, ph = 792, mg = 28, esc1 = Math.min((pw - 2 * mg) / wPx, (ph - 2 * mg) / hPx), iw = wPx * esc1, ih = hPx * esc1, ix = (pw - iw) / 2, iy = ph - mg - ih;
+  var pw = 612, ph = 792, mg = Math.abs(hPx / wPx - ph / pw) < 0.01 ? 0 : 28, esc1 = Math.min((pw - 2 * mg) / wPx, (ph - 2 * mg) / hPx), iw = wPx * esc1, ih = hPx * esc1, ix = (pw - iw) / 2, iy = ph - mg - ih;
   var partes = [], off = [], largo = 0;
   function add(s) { var b = typeof s === 'string' ? new TextEncoder().encode(s) : s; partes.push(b); largo += b.length; }
   var cont = 'q ' + iw.toFixed(2) + ' 0 0 ' + ih.toFixed(2) + ' ' + ix.toFixed(2) + ' ' + iy.toFixed(2) + ' cm /Im0 Do Q';
